@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#3C6EA5">
+<meta name="description" content="《小故事大次序》— 能按事情先後排列 4 至 6 張圖卡，並以短句說出包含「先／後／然後」的簡單故事。">
+<title>小故事大次序 · 先後次序與說故事遊戲</title>
+<style>
+/* ============================================================
+   《小故事大次序》 Story Order
+   ------------------------------------------------------------
+   目標：① 能按事情先後排列 4 至 6 張圖卡
+        ② 能以短句說出包含「先／後／然後」的簡單故事
+   對象：中度智障學生（RT）｜ 繁體中文・粵語｜ 全離線・單機
+   ============================================================ */
+:root{
+  --fs: 1;
+  --bg:#F6F4EE;
+  --bg2:#EFEADF;
+  --card:#FFFFFF;
+  --ink:#2A3142;
+  --ink2:#5C6478;
+  --line:#E2DCCC;
+  --primary:#3C6EA5;
+  --primary-d:#2B5280;
+  --accent:#F2A33C;
+  --accent-d:#D4842A;
+  --green:#2FA37C;
+  --green-d:#23805F;
+  --red:#E0544A;
+  --purple:#7A5AF0;
+  --teal:#2E9E8F;
+  --shadow:0 3px 0 rgba(0,0,0,.08), 0 8px 20px rgba(60,50,30,.10);
+  --shadow-lg:0 4px 0 rgba(0,0,0,.10), 0 14px 30px rgba(60,50,30,.16);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Heiti TC","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 8% 4%, #DCE9F7 0%, transparent 42%),
+    radial-gradient(circle at 92% 8%, #FCE4C4 0%, transparent 38%),
+    var(--bg);
+  color:var(--ink);
+  font-size:calc(17px * var(--fs));
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:10px 12px 44px}
+
+/* ---------- 頂部列 ---------- */
+.topbar{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  background:rgba(255,255,255,.92);border:2px solid var(--line);border-radius:16px;
+  padding:6px 11px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.12em;letter-spacing:.5px}
+.brand .logo{width:32px;height:32px;flex:0 0 auto}
+.brand small{display:block;font-size:.6em;font-weight:600;color:var(--ink2);letter-spacing:0;line-height:1.15}
+.spacer{flex:1 1 auto}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;background:#FFF3DC;border:2px solid #F0D79A;
+  border-radius:999px;padding:4px 12px;font-weight:800;font-size:.92em;white-space:nowrap
+}
+.iconbtn{
+  width:42px;height:42px;border-radius:13px;border:2px solid var(--line);background:#fff;
+  display:grid;place-items:center;cursor:pointer;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.07)
+}
+.iconbtn:active{transform:translateY(2px);box-shadow:none}
+
+/* ---------- 畫面切換 ---------- */
+.screen{display:none;animation:fade .22s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- 按鈕 ---------- */
+.btn{
+  border:none;border-radius:var(--r);padding:12px 20px;font-size:1.06em;font-weight:800;cursor:pointer;
+  box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;min-height:48px
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.10)}
+.btn.primary{background:linear-gradient(180deg,#5A8FC9,var(--primary));color:#fff}
+.btn.accent{background:linear-gradient(180deg,#F8BC63,var(--accent));color:#fff}
+.btn.green{background:linear-gradient(180deg,#4CBD95,var(--green));color:#fff}
+.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:var(--shadow);color:var(--ink)}
+.btn.big{width:100%;padding:18px;font-size:1.3em;min-height:64px}
+.btn.small{padding:9px 14px;font-size:.92em;min-height:42px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ---------- 首頁 ---------- */
+.hero{
+  background:linear-gradient(160deg,#FFFFFF 0%,#FFF6E7 100%);border:3px solid var(--line);
+  border-radius:26px;padding:20px;box-shadow:var(--shadow-lg);margin-bottom:14px
+}
+.hero h1{margin:0 0 4px;font-size:2em;letter-spacing:2px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hero p{margin:6px 0 0;font-size:1.02em;color:var(--ink2);line-height:1.55}
+.targets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.target{
+  display:flex;align-items:flex-start;gap:9px;background:#fff;border:2px solid var(--line);
+  border-radius:16px;padding:9px 13px;font-weight:700;font-size:.92em;box-shadow:var(--shadow);max-width:100%
+}
+.target .n{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:.85em;font-weight:900
+}
+.student-bar{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);
+  border-radius:16px;padding:9px 12px;box-shadow:var(--shadow);margin-bottom:14px
+}
+.student-bar select{
+  font:inherit;font-weight:800;font-size:1em;padding:8px 12px;border-radius:12px;border:2px solid var(--line);
+  background:#fff;min-height:44px;max-width:260px
+}
+h2.sec{font-size:1.16em;margin:16px 0 9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+h2.sec::before{content:"";width:7px;height:24px;border-radius:7px;background:var(--accent)}
+h2.sec small{font-weight:600;color:var(--ink2);font-size:.78em}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);
+  border-radius:999px;padding:9px 15px;font-weight:800;font-size:.95em;cursor:pointer;
+  box-shadow:var(--shadow);transition:transform .1s,border-color .1s
+}
+.chip:hover{transform:translateY(-2px);border-color:var(--accent)}
+.chip:active{transform:translateY(1px)}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary-d)}
+.chip.on .dot{background:#fff;color:var(--primary-d)}
+.chip .dot{width:26px;height:26px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-size:.85em}
+.chip small{font-weight:700;opacity:.85;font-size:.82em}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1 1 180px}
+
+.story-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;margin-top:10px}
+.story-item{
+  background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);
+  cursor:pointer;text-align:left;display:block;width:100%
+}
+.story-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.story-item .t{font-weight:800;font-size:1em;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.story-item .pics{display:flex;gap:3px;flex-wrap:wrap}
+.story-item .pics svg{width:30px;height:30px}
+.story-item .meta{font-size:.76em;color:var(--ink2);font-weight:700;margin-top:6px}
+
+/* ---------- 遊戲畫面 ---------- */
+.play-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+.play-title{font-weight:800;font-size:1.16em;flex:1 1 auto;display:flex;align-items:center;gap:9px;min-width:0}
+.play-title .who{
+  display:inline-flex;align-items:center;gap:6px;background:#FFF3DC;border:2px solid #F0D79A;
+  border-radius:999px;padding:2px 10px;font-size:.82em;font-weight:800
+}
+.play-title .who svg{width:26px;height:26px}
+.frame-toggle{display:flex;gap:6px;flex-wrap:wrap}
+.frame-toggle .chip{font-size:.82em;padding:6px 12px}
+.vt-label{font-weight:800;color:var(--ink2);font-size:.82em;align-self:center;margin-right:2px}
+.note{font-size:.88em;color:var(--ink2);margin:8px 0 0;line-height:1.5;max-width:760px}
+.anslvl{
+  display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.9em;
+  background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px;box-shadow:var(--shadow-sm)
+}
+.anslvl select{font:inherit;font-weight:700;border:2px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
+
+.prompt-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:2px solid var(--line);
+  border-radius:16px;padding:10px 13px;box-shadow:var(--shadow);margin-bottom:12px;font-weight:700;color:var(--ink2)
+}
+
+/* 卡槽 */
+.slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.slot{
+  width:clamp(92px,17vw,148px);background:#fff;border:3px dashed #C9C0AC;border-radius:var(--r);
+  padding:8px 6px 6px;text-align:center;box-shadow:var(--shadow);position:relative;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-height:calc(clamp(92px,17vw,148px) + 42px)
+}
+.slot .idx{
+  position:absolute;top:-11px;left:-8px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-weight:900;font-size:.82em;border:2px solid #fff
+}
+.slot .pre{font-weight:900;font-size:.9em;color:var(--primary)}
+.slot svg{width:clamp(58px,11vw,96px);height:clamp(58px,11vw,96px)}
+.slot .lab{font-weight:800;font-size:.82em;color:var(--ink2);line-height:1.25}
+.slot.filled{border-style:solid;border-color:var(--green);background:#F2FBF7}
+.slot.filled .pre{color:var(--green-d)}
+/* 放啱：即時回饋 */
+.slot.right{border-color:var(--green);background:#E4F8EF;box-shadow:0 0 0 4px rgba(47,163,124,.18)}
+.slot.right .pre{color:var(--green-d)}
+.slot.right .tick{
+  position:absolute;top:-10px;right:-8px;width:30px;height:30px;border-radius:50%;
+  background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.05em;
+  border:2px solid #fff;animation:pop .35s ease
+}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+/* 放錯：柔和提示（唔會刺耳，學生唔會挫敗） */
+.slot.mis{border-color:var(--accent);background:#FFF8EC}
+.slot.mis .pre{color:var(--accent-d)}
+.slot .fix{
+  font-size:.66em;font-weight:800;color:var(--accent-d);background:#FFF3DC;
+  border-radius:999px;padding:1px 7px;margin-top:2px
+}
+.slot.wrong{border-color:var(--red);background:#FDEEEB;animation:shake .35s}
+.slot.hint{border-color:var(--accent);background:#FFF8EC;animation:pulse 1s infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 6px rgba(242,163,60,.35),var(--shadow)}}
+
+/* 卡池 */
+.tray{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;background:#fff;border:2px solid var(--line);
+  border-radius:18px;padding:12px;box-shadow:var(--shadow);min-height:120px;align-items:center
+}
+.pcard{
+  width:clamp(88px,16vw,140px);background:#fff;border:3px solid var(--line);border-radius:var(--r);
+  padding:8px 6px 7px;text-align:center;box-shadow:var(--shadow);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .1s
+}
+.pcard:hover{transform:translateY(-3px)}
+.pcard:active{transform:translateY(1px)}
+.pcard svg{width:clamp(58px,11vw,92px);height:clamp(58px,11vw,92px)}
+.pcard .lab{font-weight:800;font-size:.8em;color:var(--ink2);line-height:1.25}
+.pcard.flash{border-color:var(--accent);animation:pulse 1s infinite}
+.pcard.dim{opacity:.35;pointer-events:none}
+
+.feedback{
+  margin-top:12px;border-radius:14px;padding:11px 14px;font-weight:800;font-size:.96em;min-height:0;display:none;
+  line-height:1.5
+}
+.feedback.show{display:block}
+.feedback.info{background:#EAF1FA;border:2px solid #BFD4EE;color:var(--primary-d)}
+.feedback.good{background:#E9F8F1;border:2px solid #A9DFC8;color:var(--green-d)}
+.feedback.warn{background:#FFF4E3;border:2px solid #F0D79A;color:var(--accent-d)}
+.feedback.bad{background:#FDECEA;border:2px solid #F2B6B0;color:#A83A31}
+
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.actions .btn{flex:1 1 160px}
+
+/* 故事關 */
+.mini-cards{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.mini-card{
+  background:#fff;border:2px solid var(--line);border-radius:14px;padding:5px 7px;text-align:center;
+  box-shadow:var(--shadow);min-width:66px
+}
+.mini-card svg{width:44px;height:44px}
+.mini-card .pre{font-size:.72em;font-weight:900;color:var(--primary)}
+.mini-card .lab{font-size:.7em;font-weight:700;color:var(--ink2)}
+
+.sentences{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sent{
+  background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:10px;cursor:pointer
+}
+.sent svg{width:46px;height:46px;flex:0 0 auto}
+.sent .txt{font-weight:800;font-size:1.05em;line-height:1.35}
+.sent .txt .kw{color:var(--primary);font-weight:900}
+.sent.hide-txt .txt{color:transparent;text-shadow:0 0 12px rgba(42,49,66,.45)}
+.sent .play{font-size:.9em;color:var(--ink2);font-weight:700}
+
+.answer-box{
+  margin-top:12px;background:#FFF8EC;border:2px dashed var(--accent);border-radius:16px;padding:14px;
+  font-size:1.16em;font-weight:800;line-height:1.7;display:none
+}
+.answer-box.show{display:block}
+
+.teacher-rec{margin-top:16px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:9px}
+.rec{
+  border:2px solid var(--line);border-radius:14px;background:#FBFAF6;padding:9px 11px;font-weight:800;font-size:.92em;
+  cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px
+}
+.rec .mark{font-size:1.15em}
+.rec.ok{border-color:var(--green);background:#EAF9F2;color:var(--green-d)}
+.rec.no{border-color:var(--red);background:#FDECEA;color:#A83A31}
+.rec span.lbl{text-align:left;line-height:1.3}
+
+/* 報告 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);text-align:center}
+.kpi .v{font-size:1.7em;font-weight:900;color:var(--primary)}
+.kpi .k{font-size:.78em;color:var(--ink2);font-weight:800}
+.tablewrap{overflow:auto;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:.88em;min-width:640px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#F1EDE2;font-weight:800;position:sticky;top:0}
+td.good{color:var(--green-d);font-weight:800}
+td.bad{color:#A83A31;font-weight:800}
+
+/* 老師區 */
+.setrow{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:#FBFAF6;border:2px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:9px;font-weight:700
+}
+.setrow label{font-weight:800;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.setrow .hint{font-size:.78em;color:var(--ink2);font-weight:600;flex-basis:100%}
+input[type=range]{width:190px;accent-color:var(--primary);height:30px}
+.switch{position:relative;display:inline-block;width:58px;height:32px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+  position:absolute;cursor:pointer;inset:0;background:#D8D2C4;border-radius:32px;transition:.18s
+}
+.slider::before{
+  content:"";position:absolute;height:24px;width:24px;left:4px;top:4px;background:#fff;border-radius:50%;
+  transition:.18s;box-shadow:0 2px 5px rgba(0,0,0,.25)
+}
+.switch input:checked + .slider{background:var(--green)}
+.switch input:checked + .slider::before{transform:translateX(26px)}
+.students{display:flex;flex-direction:column;gap:8px}
+.student-row{
+  display:flex;align-items:center;gap:9px;background:#FBFAF6;border:2px solid var(--line);
+  border-radius:12px;padding:8px 11px;font-weight:700
+}
+.student-row .nm{flex:1 1 auto}
+input.txt{
+  font:inherit;font-weight:700;padding:9px 12px;border-radius:11px;border:2px solid var(--line);background:#fff;min-height:44px
+}
+
+/* 輕提示 */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:11px 20px;border-radius:14px;font-weight:800;opacity:0;
+  pointer-events:none;transition:.22s;z-index:90;max-width:88vw;text-align:center
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 列印 */
+#print-area{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,#toast,.csv-panel{display:none !important}
+  #print-area{display:block;padding:0}
+  .p-page{page-break-after:always;padding:10mm}
+  .p-page:last-child{page-break-after:auto}
+  .p-grid{display:flex;gap:6mm;flex-wrap:wrap}
+  .p-slot{
+    width:38mm;height:44mm;border:2px dashed #666;border-radius:4mm;text-align:center;
+    padding-top:2mm;font-weight:800;font-size:12pt;page-break-inside:avoid
+  }
+  .p-slot .no{font-size:10pt;color:#444}
+  .p-cards{display:flex;gap:5mm;flex-wrap:wrap;margin-top:6mm;page-break-inside:avoid}
+  .p-card{width:34mm;border:1.5pt solid #333;border-radius:4mm;padding:2mm;text-align:center;page-break-inside:avoid}
+  .p-card svg{width:28mm;height:28mm}
+  .p-card .cut{border-top:1pt dashed #666;margin-top:1mm;padding-top:1mm;font-size:9pt}
+  .p-title{font-size:16pt;font-weight:800;margin-bottom:2mm}
+  .p-sub{font-size:11pt;color:#333;margin-bottom:4mm;line-height:1.5}
+  .p-line{border-bottom:1.2pt solid #333;display:inline-block;min-width:38mm;height:6mm}
+  .p-words{font-size:12pt;font-weight:800;margin:4mm 0 2mm}
+  .p-answer{font-size:11pt;line-height:1.6}
+  .p-answer .rowb{margin-bottom:2mm;border-bottom:1pt solid #bbb;padding-bottom:1mm}
+}
+@media (max-width:560px){
+  .hero h1{font-size:1.55em}
+  .slot{width:clamp(78px,28vw,120px)}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ============ 頂部列 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="8" y="20" width="46" height="56" rx="8" fill="#3C6EA5" stroke="#2A3142" stroke-width="5"/>
+        <rect x="62" y="20" width="50" height="56" rx="8" fill="#F2A33C" stroke="#2A3142" stroke-width="5"/>
+        <path d="M20 44h22M20 58h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <path d="M76 44h24M76 58h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="30" cy="96" r="16" fill="#2FA37C" stroke="#2A3142" stroke-width="5"/>
+        <path d="M78 88l10 10 20-20" fill="none" stroke="#E0544A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>小故事大次序<small>排好圖卡・講出先／後／然後</small></span>
+    </div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btn-teacher" aria-label="老師區" title="老師區">⚙️</button>
+  </header>
+
+  <!-- ============ 首頁 ============ -->
+  <section id="sc-home" class="screen on">
+    <div class="hero">
+      <h1>🧩 小故事大次序</h1>
+      <p>將 <b>2 至 6 張</b>圖卡由左至右排好次序（老師可按學生能力調節卡數），再用「先／後／然後」講一個簡單故事。</p>
+      <div class="targets">
+        <div class="target"><span class="n">1</span><span>能按事情先後排列 4 至 6 張圖卡</span></div>
+        <div class="target"><span class="n">2</span><span>能以短句說出包含「先／後／然後」的簡單故事</span></div>
+      </div>
+    </div>
+
+    <div class="student-bar">
+      <span>👤 學生：</span>
+      <select id="student-select" aria-label="選擇學生"></select>
+      <button class="btn small ghost" id="btn-add-student">＋ 新增</button>
+      <span class="spacer"></span>
+      <button class="btn small ghost" id="btn-records">📊 學習記錄</button>
+      <button class="btn small ghost" id="btn-print">🖨️ 列印圖卡</button>
+    </div>
+
+    <h2 class="sec">① 揀情境</h2>
+    <div class="chips" id="theme-chips"></div>
+
+    <h2 class="sec">② 揀卡數 <small>＝ 呢次排幾多張圖卡</small></h2>
+    <div class="chips" id="level-chips"></div>
+    <p class="note" id="level-note"></p>
+
+    <h2 class="sec">③ 開始</h2>
+    <button class="btn primary big" id="btn-start">🧩 開始排卡</button>
+
+    <h2 class="sec">故事庫 <small>撳一下可以跳去指定故事</small></h2>
+    <div class="story-list" id="story-list"></div>
+
+    <div class="row">
+      <button class="btn ghost" id="btn-teacher2">⚙️ 老師區</button>
+      <button class="btn ghost" id="btn-records2">📊 學習記錄</button>
+      <button class="btn ghost" id="btn-print2">🖨️ 列印圖卡／記錄表</button>
+    </div>
+  </section>
+
+  <!-- ============ 排卡關 ============ -->
+  <section id="sc-play" class="screen">
+    <div class="play-head">
+      <button class="iconbtn" id="btn-home" aria-label="回首頁">🏠</button>
+      <div class="play-title" id="play-title"></div>
+      <div class="frame-toggle" id="variant-toggle"></div>
+      <div class="frame-toggle" id="frame-toggle"></div>
+    </div>
+
+    <div class="prompt-bar">
+      <button class="btn small accent" id="btn-speak-task">🔊 聽題目</button>
+      <span id="task-text"></span>
+    </div>
+
+    <h2 class="sec">① 排好次序 <small>撳下面嘅圖卡，依次放入上面嘅格仔</small></h2>
+    <div class="slots" id="slots"></div>
+
+    <h2 class="sec">② 圖卡 <small>撳一張，就放入最左邊嘅空格</small></h2>
+    <div class="tray" id="tray"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn ghost" id="btn-hint">💡 提示</button>
+      <button class="btn ghost" id="btn-reset">↩️ 全部拎返上嚟</button>
+      <button class="btn primary" id="btn-check">✅ 睇下啱唔啱</button>
+      <button class="btn accent" id="btn-to-story" style="display:none">📖 講故事 →</button>
+    </div>
+  </section>
+
+  <!-- ============ 故事關 ============ -->
+  <section id="sc-story" class="screen">
+    <div class="play-head">
+      <button class="iconbtn" id="btn-back-play" aria-label="返排卡關">⬅️</button>
+      <div class="play-title" id="story-title"></div>
+      <div class="frame-toggle" id="frame-toggle2"></div>
+    </div>
+
+    <h2 class="sec">① 排好次序嘅故事 <small>撳一句可以聽一次</small></h2>
+    <div class="mini-cards" id="mini-cards"></div>
+    <div class="sentences" id="sentences"></div>
+
+    <div class="actions">
+      <button class="btn small accent" id="btn-read-one">🔊 逐句讀</button>
+      <button class="btn small accent" id="btn-read-all">🔊 讀全篇</button>
+      <button class="btn small ghost" id="btn-show-answer">👀 睇答案</button>
+      <button class="btn small ghost" id="btn-reveal-next" style="display:none">➕ 顯示下一張</button>
+      <label class="anslvl">答案顯示程度
+        <select id="ans-level">
+          <option value="all">全部顯示</option>
+          <option value="two">只顯示前兩張</option>
+          <option value="step">逐張顯示</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="answer-box" id="answer-box"></div>
+
+    <div class="teacher-rec">
+      <h2 class="sec">② 🎤 老師即場記錄 <small>撳一下改變：— → ✔ → ✘</small></h2>
+      <div class="rec-grid" id="rec-grid"></div>
+      <div class="actions">
+        <button class="btn primary" id="btn-save">💾 儲存，做下一個故事</button>
+        <button class="btn ghost" id="btn-retry">🔁 呢個故事再做一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 報告 ============ -->
+  <section id="sc-report" class="screen">
+    <div class="play-head">
+      <button class="iconbtn" id="btn-home3" aria-label="回首頁">🏠</button>
+      <div class="play-title">📊 學習記錄</div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="actions">
+      <button class="btn ghost" id="btn-csv">⬇️ 匯出 CSV</button>
+      <button class="btn ghost" id="btn-print-record">🖨️ 列印觀察表</button>
+      <button class="btn ghost" id="btn-clear">🗑️ 清除記錄</button>
+    </div>
+    <div class="tablewrap" id="record-table"></div>
+  </section>
+
+  <!-- ============ 老師區 ============ -->
+  <section id="sc-teacher" class="screen">
+    <div class="play-head">
+      <button class="iconbtn" id="btn-home4" aria-label="回首頁">🏠</button>
+      <div class="play-title">⚙️ 老師區</div>
+    </div>
+
+    <h2 class="sec">語音與畫面</h2>
+    <div class="setrow">
+      <label>🔊 語音朗讀
+        <span class="switch"><input type="checkbox" id="set-tts"><span class="slider"></span></span>
+      </label>
+      <span class="hint">關咗就冇聲，淨係得圖同文字</span>
+    </div>
+    <div class="setrow">
+      <label>語速 <input type="range" id="set-rate" min="0.6" max="1.1" step="0.05"></label>
+      <span class="hint">學生聽唔明就調慢（0.6–0.7）</span>
+    </div>
+    <div class="setrow">
+      <label>🎵 答對／提示音效
+        <span class="switch"><input type="checkbox" id="set-sfx"><span class="slider"></span></span>
+      </label>
+      <span class="hint">嘈雜環境可以關咗</span>
+    </div>
+    <div class="setrow">
+      <label>字體大小 <input type="range" id="set-fs" min="0.85" max="1.4" step="0.05"></label>
+      <span class="hint">投影／平板可以調大到 1.3 左右</span>
+    </div>
+    <div class="setrow">
+      <label>顯示句子文字
+        <span class="switch"><input type="checkbox" id="set-text"><span class="slider"></span></span>
+      </label>
+      <span class="hint">⚠️ 評估時可以關咗，只留圖片同🔊，睇學生自己講</span>
+    </div>
+    <div class="setrow">
+      <label>放錯時即時提示
+        <span class="switch"><input type="checkbox" id="set-wrong-hint"><span class="slider"></span></span>
+      </label>
+      <span class="hint">開咗：放錯會有柔和提示（方便學生即時知道自己放錯咗）。<br>
+        關咗 = 「錯誤預防」模式：只喺排啱嗰刻出回饋，放錯完全唔提示，等學生自己諗。</span>
+    </div>
+    <div class="setrow">
+      <label>逐格開放（放啱一格先開下一格）
+        <span class="switch"><input type="checkbox" id="set-step-open"><span class="slider"></span></span>
+      </label>
+      <span class="hint">中度智障學生建議開：先排 1 張 → 排啱先開第 2 格 → 逐步加。<br>
+        工作記憶負擔細好多，等於「2 張 → 3 張 → 4 張」嘅漸進模式。</span>
+    </div>
+
+    <h2 class="sec">學生名單</h2>
+    <div class="row">
+      <input class="txt" id="new-student" placeholder="輸入學生名">
+      <button class="btn primary" id="btn-add-student2">＋ 新增學生</button>
+    </div>
+    <div class="students" id="student-list" style="margin-top:10px"></div>
+
+    <h2 class="sec">列印</h2>
+    <div class="row">
+      <button class="btn ghost" id="btn-print-cards">🖨️ 列印圖卡（剪卡 puzzle）</button>
+      <button class="btn ghost" id="btn-print-answer">🖨️ 列印老師版答案</button>
+      <button class="btn ghost" id="btn-print-record2">🖨️ 列印觀察記錄表</button>
+    </div>
+    <div class="setrow" style="margin-top:10px">
+      <label>列印情境</label>
+      <div class="chips" id="print-theme-chips"></div>
+    </div>
+  </section>
+
+</div>
+
+<div id="print-area"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   1. 圖形庫：AI 剪影 → SVG path（執行時填色）
+   ------------------------------------------------------------
+   沿用《小眼睛大發現》嘅做法：AI 出黑色剪影 → 離線追蹤輪廓 →
+   純向量 path → 執行時 fill 填色 + stroke 深色邊。
+   好處：顏色 100% 準、離線、放大唔會模糊。
+   ============================================================ */
+const ART_PATH = {
+  apple: "M80.91 7.0 87.72 7.0 92.25 7.97 90.63 14.78 88.04 19.97 83.83 25.15 77.02 29.37 71.51 30.66 61.78 29.69 62.11 36.17 64.38 36.17 75.07 32.61 83.83 32.61 91.61 35.53 97.76 40.71 101.98 47.84 104.25 56.92 103.92 68.91 100.36 83.18 95.17 94.52 91.93 99.71 84.47 108.14 78.96 111.7 74.43 113.0 68.59 112.68 62.43 110.73 57.57 110.73 49.79 113.0 45.57 113.0 42.01 112.03 35.2 107.81 30.34 102.63 24.5 93.87 20.29 84.8 17.05 74.1 15.75 66.0 15.75 56.92 17.37 49.46 22.24 40.71 28.39 35.53 33.58 33.26 42.33 32.28 47.84 33.26 55.62 36.17 57.89 36.17 57.89 33.58 55.62 26.13 48.82 15.75 48.82 14.13 50.44 12.51 52.71 11.86 54.98 13.48 60.16 24.5 63.08 17.37 66.97 12.51 73.78 8.62 80.91 7.0Z",
+  bag: "M58.73 7.0 63.46 7.36 67.47 8.82 75.48 15.74 79.49 21.57 85.68 35.41 90.42 54.35 93.33 56.54 94.42 59.82 99.89 107.17 99.89 110.45 98.07 112.64 23.03 113.0 21.21 112.27 20.11 110.45 25.94 58.0 27.03 56.18 29.58 54.72 34.32 35.41 40.15 22.3 44.52 15.74 50.71 9.91 58.73 7.0Z M58.36 11.74 62.0 11.74 65.65 13.19 71.84 18.66 74.39 22.3 80.58 35.05 85.68 55.08 34.32 55.08 37.6 40.51 44.52 24.12 51.8 15.01 58.36 11.74Z",
+  ball: "M56.5 7.0 66.35 7.26 78.27 10.11 86.56 14.0 94.86 19.96 103.15 29.03 108.59 38.62 111.96 48.99 113.0 56.5 112.48 68.16 110.41 76.72 106.26 86.05 99.78 95.12 90.19 103.67 81.38 108.59 72.05 111.7 63.24 113.0 53.91 112.74 42.51 110.15 33.95 106.26 24.88 99.78 17.11 91.23 11.41 81.38 8.3 72.05 7.0 63.24 7.26 53.91 9.85 42.51 14.0 33.44 19.7 25.4 26.7 18.66 33.44 14.0 44.06 9.33 56.5 7.0Z",
+  balloon: "M58.1 7.0 65.01 7.35 70.19 8.73 75.71 11.49 80.2 14.94 86.41 22.88 90.56 34.28 91.25 39.11 90.9 49.47 89.18 58.1 86.07 66.39 81.58 73.98 75.71 80.54 71.91 83.31 64.66 86.41 69.84 92.28 71.22 97.46 71.91 105.4 73.98 109.2 77.09 111.96 76.06 113.0 72.6 110.24 70.88 107.48 68.8 94.01 66.39 90.21 63.63 88.83 65.01 92.28 63.97 94.7 61.21 94.01 55.34 94.36 54.99 92.28 57.41 86.76 48.09 83.31 39.46 75.36 32.9 63.97 29.44 51.89 28.75 46.02 29.44 34.28 31.17 28.06 34.62 21.16 39.8 14.94 44.98 11.14 52.23 8.04 58.1 7.0Z",
+  bed: "M7.39 35.16 14.82 35.55 15.21 53.94 43.38 53.94 43.38 65.28 45.33 68.02 62.15 68.02 64.11 65.67 64.11 53.94 107.92 54.33 110.65 57.85 110.65 67.63 113.0 68.41 113.0 84.84 105.57 84.84 105.18 77.01 104.39 76.23 15.61 76.23 14.82 77.01 14.82 84.45 7.39 84.84 7.39 35.16Z M46.9 50.81 60.98 50.81 61.76 51.98 61.76 64.89 60.98 65.67 46.51 65.67 46.11 51.2 46.9 50.81Z M20.3 43.77 28.51 43.77 37.51 45.72 40.25 47.29 40.64 51.59 17.56 51.59 17.56 45.33 20.3 43.77Z",
+  bicycle: "M69.98 31.88 75.68 31.88 77.75 33.44 85.27 48.73 89.67 47.43 95.64 47.43 99.0 48.21 104.19 50.8 108.85 55.21 112.48 62.72 113.0 69.72 112.22 73.61 110.41 77.75 106.26 82.94 102.63 85.53 97.71 87.6 90.45 88.12 85.27 86.82 81.64 85.01 75.68 79.31 72.57 72.31 72.31 64.28 73.61 59.87 75.94 55.72 82.42 49.76 80.6 46.13 61.17 68.42 62.2 70.5 62.2 73.09 61.17 75.42 58.32 77.49 55.46 77.75 52.87 76.72 50.28 72.57 47.69 72.05 44.84 78.53 40.17 83.71 36.03 86.31 29.55 88.12 25.14 88.12 19.96 86.82 15.03 83.97 11.15 80.09 8.56 75.68 7.0 69.72 7.52 62.72 9.59 57.54 14.78 51.58 19.7 48.73 23.07 47.69 31.88 47.69 39.14 50.54 45.36 42.51 45.36 41.73 43.8 37.84 40.69 38.1 37.06 36.03 36.55 33.18 37.32 32.4 53.13 32.4 53.91 33.18 53.65 34.99 46.65 37.06 48.21 41.21 77.75 41.21 78.01 40.17 75.68 35.25 74.64 34.47 69.72 34.47 68.94 32.92 69.98 31.88Z M49.24 44.06 78.01 44.32 58.83 66.35 55.98 65.57 49.24 44.06Z M46.13 46.13 52.87 65.83 52.87 66.87 50.8 69.46 48.21 69.2 47.95 64.28 46.65 59.87 44.32 55.72 41.47 52.61 46.13 46.13Z M25.92 51.58 32.66 52.35 36.03 54.17 28.51 64.02 24.88 65.83 24.36 66.87 24.88 69.46 26.7 70.76 30.84 69.72 43.02 71.79 41.47 75.68 38.1 79.83 33.44 82.68 29.55 83.71 23.85 83.45 18.14 80.86 13.48 75.68 11.41 69.72 11.92 63.24 15.29 57.02 19.44 53.65 25.92 51.58Z M90.97 51.58 97.71 52.35 103.15 55.46 106.26 59.09 108.59 65.57 108.33 71.27 105.74 76.98 101.08 81.38 94.86 83.71 88.9 83.45 82.94 80.6 78.53 75.68 76.46 69.46 76.46 66.09 77.75 61.17 79.83 57.8 83.71 54.17 84.49 54.43 89.67 65.57 89.42 68.42 89.93 69.46 91.75 70.76 93.3 70.76 95.38 69.2 95.64 66.87 95.12 65.83 92.53 64.54 87.08 52.87 90.97 51.58Z M38.36 56.24 40.43 58.06 42.25 61.17 43.54 65.83 43.54 68.42 30.58 66.61 38.36 56.24Z",
+  book: "M24.46 7.0 95.96 7.0 97.2 8.25 97.2 14.9 93.88 10.33 24.87 10.33 22.8 12.4 22.8 14.48 25.29 16.56 99.7 16.56 100.53 17.39 100.11 112.58 24.87 113.0 20.3 109.67 19.47 108.01 19.47 11.57 22.38 7.83 24.46 7.0Z",
+  bowl: "M50.5 33.59 82.96 34.28 97.81 36.0 108.17 38.42 111.96 40.49 113.0 42.22 112.65 48.43 110.24 57.41 103.33 68.8 98.5 73.64 89.18 79.51 87.79 82.27 84.69 84.0 72.26 86.07 53.27 86.41 41.87 85.38 34.62 83.65 32.21 81.93 30.82 79.51 21.16 73.29 14.6 66.04 10.11 58.1 8.38 53.27 7.0 42.22 8.04 40.49 11.83 38.42 20.12 36.35 50.5 33.59Z M51.2 37.04 86.41 38.07 101.26 40.15 108.86 42.91 104.37 44.64 95.39 46.36 76.4 48.09 53.61 48.43 30.48 47.05 13.21 43.94 11.14 42.91 12.52 41.87 27.37 38.77 51.2 37.04Z",
+  bus: "M31.6 38.15 102.53 38.15 104.36 38.67 107.77 41.29 109.86 45.74 111.17 53.59 111.17 69.29 113.0 70.34 113.0 74.26 111.95 75.05 93.89 75.05 92.59 70.34 89.97 67.46 87.61 66.15 83.95 65.63 80.28 66.67 77.4 69.03 75.57 72.17 75.05 75.05 31.86 75.05 31.08 71.65 28.46 67.98 26.11 66.41 21.92 65.63 17.73 66.94 14.59 69.81 12.76 75.05 8.05 75.05 7.0 74.26 7.0 70.34 8.83 69.29 8.83 61.7 9.62 59.61 11.45 57.78 13.28 56.99 28.2 54.37 31.86 43.64 30.82 41.55 30.82 39.45 31.6 38.15Z M37.62 42.86 46.0 43.12 46.0 54.11 33.17 53.85 32.91 52.54 35.27 44.95 36.31 43.38 37.62 42.86Z M49.66 42.86 60.39 43.12 60.39 54.11 49.4 54.11 49.66 42.86Z M64.06 42.86 74.79 43.12 74.79 54.11 63.8 54.11 64.06 42.86Z M78.45 42.86 89.44 43.12 89.18 54.11 78.19 53.85 78.45 42.86Z M93.11 42.86 100.18 42.86 102.27 43.64 104.1 46.26 105.15 53.33 104.36 54.11 92.85 54.11 92.59 43.12 93.11 42.86Z M83.69 67.98 86.57 68.24 88.66 69.29 90.75 71.65 91.54 74.0 91.28 77.14 90.49 78.71 88.92 80.55 86.3 81.85 81.33 81.33 79.5 80.02 77.67 76.88 77.67 73.22 78.98 70.6 80.81 69.03 83.69 67.98Z M21.66 67.98 24.27 68.24 26.89 69.55 29.25 73.48 29.25 76.62 28.2 78.98 26.37 80.81 24.01 81.85 20.61 81.85 18.78 81.07 16.68 79.24 15.38 76.1 15.38 73.74 16.68 70.86 19.04 68.77 21.66 67.98Z",
+  butterfly: "M11.73 23.8 16.7 24.04 23.67 26.04 35.86 32.5 43.83 38.73 48.31 43.2 53.03 48.93 57.51 55.89 58.01 55.4 57.51 52.41 59.0 51.17 60.75 51.17 62.24 52.41 61.74 54.9 62.24 55.89 65.47 50.67 71.2 43.45 79.16 35.99 88.37 29.77 96.08 26.04 103.05 24.04 108.02 23.8 111.51 25.29 113.0 29.52 112.5 33.25 107.53 43.7 105.78 53.41 104.29 57.88 102.3 60.37 100.06 61.62 95.58 62.61 91.6 62.61 91.1 63.11 97.08 66.59 100.06 69.58 101.8 73.31 102.05 77.79 101.55 80.28 98.32 86.75 94.59 90.73 89.11 94.21 83.64 95.96 77.42 95.96 74.18 94.46 69.95 89.98 65.23 82.02 61.99 74.56 61.24 83.27 60.25 84.76 59.0 84.26 58.26 82.02 57.76 74.31 51.79 87.0 47.81 92.47 44.32 95.21 41.09 96.2 36.11 95.96 31.88 94.71 27.15 92.22 22.68 88.24 20.19 84.76 17.95 79.28 17.7 74.31 19.94 69.33 23.67 65.85 28.65 63.11 28.15 62.61 24.17 62.61 19.69 61.62 17.45 60.37 15.21 57.39 13.97 53.41 12.72 45.19 8.74 37.23 7.0 32.01 7.0 27.78 7.75 26.04 8.99 24.79 11.73 23.8Z",
+  cake: "M106.5 45.99 109.75 46.8 109.34 91.88 17.97 112.19 13.9 113.0 10.25 112.19 10.25 67.92 11.06 67.11 106.5 45.99Z M77.26 25.28 84.57 26.49 96.75 31.37 103.25 35.84 108.13 40.71 108.13 41.93 13.09 62.64 46.39 34.62 50.46 39.49 56.95 43.15 63.86 43.55 70.36 41.11 74.01 37.87 76.85 32.99 77.26 25.28Z M70.76 7.0 73.2 7.0 74.01 9.03 68.33 11.87 65.08 15.12 63.45 20.4 68.73 20.4 72.39 23.25 73.61 26.9 72.79 32.59 69.54 37.05 65.89 39.08 58.58 39.49 56.14 38.68 51.27 34.62 49.64 31.37 50.05 24.06 54.11 20.4 59.39 20.81 62.64 12.69 65.89 9.44 70.76 7.0Z",
+  cat: "M89.31 7.0 90.8 7.0 91.8 9.49 91.8 13.24 90.8 18.72 90.8 21.47 91.8 25.46 91.55 28.45 88.56 37.18 90.05 46.66 90.05 52.89 88.56 58.88 84.32 68.6 82.32 82.57 82.32 89.8 86.31 92.3 86.56 95.29 84.57 96.54 79.33 96.29 78.08 98.53 75.84 99.28 70.6 98.78 68.36 96.29 65.61 86.56 63.37 90.05 60.12 92.3 60.37 92.8 63.62 93.05 65.61 94.54 66.11 97.04 64.12 98.78 43.41 98.53 40.17 97.79 38.18 96.29 36.43 97.54 35.93 99.78 38.18 102.52 41.67 104.27 52.89 106.52 64.86 106.52 73.09 105.27 80.08 102.77 87.56 99.03 89.8 99.03 91.3 100.03 91.8 102.03 91.05 104.02 88.56 106.52 82.82 109.51 74.84 111.75 65.86 113.0 52.89 113.0 46.41 112.25 40.92 111.0 34.68 108.51 29.95 104.52 28.2 99.78 28.95 95.29 33.44 88.56 32.94 73.84 33.94 68.85 38.18 58.63 42.42 52.89 49.15 47.4 59.88 42.42 63.12 39.17 64.86 36.43 65.11 33.69 63.12 28.7 63.37 21.47 61.12 13.24 61.62 9.24 62.87 8.75 65.11 9.74 71.1 14.73 75.59 13.98 81.82 14.23 89.31 7.0Z M73.84 75.59 76.59 92.8 75.34 92.3 74.34 88.31 73.59 81.08 73.84 75.59Z",
+  chalkboard: "M15.24 7.0 104.76 7.0 105.65 7.89 105.65 61.78 41.52 61.78 38.84 59.11 25.48 59.11 22.81 61.78 14.35 61.78 14.35 7.89 15.24 7.0Z M8.11 59.11 10.79 60.0 11.68 64.45 24.59 64.45 25.93 61.78 38.4 61.78 39.74 64.45 108.32 64.45 109.21 60.0 111.89 59.11 112.78 60.0 112.78 67.13 111.89 68.02 71.8 68.02 70.91 68.91 90.51 103.2 91.84 104.98 95.41 106.32 96.3 109.44 94.07 112.55 91.4 113.0 88.73 111.22 86.95 104.09 75.81 85.83 44.19 85.83 32.61 104.98 31.27 111.22 29.94 112.55 26.82 113.0 24.15 110.77 24.59 106.32 29.49 103.2 49.09 68.91 47.75 68.02 8.11 68.02 7.22 67.13 7.22 60.0 8.11 59.11Z M53.99 68.91 57.55 68.91 57.55 81.38 46.86 81.38 53.99 68.91Z M62.45 68.91 66.46 69.8 72.69 81.38 62.45 81.38 62.45 68.91Z",
+  clock: "M53.14 7.0 67.69 7.42 69.35 9.49 69.35 12.4 68.11 14.07 64.36 15.31 65.2 19.47 74.76 21.13 83.9 25.29 95.54 34.85 103.02 46.49 105.93 54.8 107.18 63.12 105.52 78.91 101.78 88.06 96.79 95.54 89.72 102.61 82.24 107.6 73.09 111.34 64.78 113.0 55.22 113.0 46.91 111.34 40.25 108.84 31.94 103.85 23.21 95.54 19.47 90.14 15.31 81.41 13.24 72.68 12.82 63.12 14.07 54.8 19.89 41.09 24.87 34.44 34.02 26.54 45.24 21.13 55.64 18.64 55.64 15.31 51.89 14.07 50.65 12.4 50.65 9.49 53.14 7.0Z M59.38 36.1 61.45 36.51 62.29 38.18 62.29 61.04 65.2 63.95 65.2 68.11 76.0 78.91 76.42 81.41 75.17 82.65 73.51 82.65 62.29 71.43 58.13 71.43 54.8 68.11 54.8 63.95 57.71 61.04 57.71 38.18 59.38 36.1Z",
+  comb: "M45.44 34.22 105.6 34.22 109.42 35.65 111.33 37.8 112.28 40.18 113.0 46.87 112.28 73.61 110.61 85.31 109.9 85.78 108.46 85.31 107.99 62.15 107.03 56.18 105.84 54.27 105.36 55.23 104.88 85.78 103.21 85.55 102.73 52.6 102.26 51.88 100.59 51.64 100.11 53.79 99.63 85.78 97.96 85.55 97.48 53.32 97.24 51.41 95.33 50.93 94.86 54.03 94.62 82.92 94.38 85.78 92.71 85.55 92.23 52.6 91.75 50.69 90.08 50.69 89.6 53.55 89.13 85.78 87.69 85.78 86.98 52.36 86.74 50.69 85.07 50.21 84.35 52.6 83.87 85.78 82.2 85.55 81.73 52.84 81.49 50.45 79.58 50.21 79.1 52.36 78.62 85.78 77.19 85.78 76.23 50.45 74.56 49.97 73.85 51.88 73.37 85.78 71.94 85.78 71.22 53.32 70.98 50.45 69.07 49.97 68.59 52.6 68.12 85.78 66.68 85.78 65.97 52.84 65.73 50.21 63.82 49.97 63.34 51.64 62.86 85.78 61.43 85.78 60.72 52.84 60.48 50.45 58.81 49.97 58.09 52.12 57.61 85.78 55.94 85.55 54.99 50.21 53.32 50.21 52.84 52.12 52.36 85.78 50.69 85.55 50.21 53.55 49.97 50.69 49.26 50.21 47.82 50.69 47.59 52.6 47.11 85.78 45.44 85.55 44.96 53.08 44.48 50.69 42.81 50.69 42.33 52.36 41.86 85.78 40.18 85.55 39.71 53.55 39.23 50.93 37.8 50.93 37.08 52.6 36.6 85.78 34.93 85.55 34.45 54.51 33.98 51.64 32.31 51.64 31.83 53.08 31.35 85.78 29.68 85.55 29.2 54.51 28.73 52.36 27.05 52.6 26.58 53.55 26.1 85.78 24.43 85.55 23.95 54.27 23.47 53.79 22.04 54.27 21.32 55.23 20.85 85.78 19.18 85.55 18.46 57.85 17.27 59.52 16.31 63.58 15.59 85.78 13.68 85.78 11.77 83.64 9.39 77.43 7.0 64.3 7.24 54.27 9.86 46.87 12.25 43.77 15.36 41.14 22.76 37.56 32.07 35.41 45.44 34.22Z",
+  cup: "M10.77 7.0 80.18 7.0 82.44 8.13 83.95 10.77 83.58 23.22 88.1 22.09 98.29 22.47 104.32 25.11 109.6 30.39 112.62 37.93 113.0 46.23 111.87 53.02 108.85 61.7 103.57 70.75 95.27 79.8 88.1 85.09 78.3 89.99 76.79 108.47 73.77 112.25 71.88 113.0 19.45 113.0 17.19 112.25 14.92 109.98 13.41 99.04 7.0 13.41 7.75 9.26 10.77 7.0Z M90.37 31.9 97.16 32.65 101.31 36.05 102.81 39.82 102.44 49.25 99.8 57.55 94.52 66.22 87.35 73.39 79.43 77.92 82.44 34.91 90.37 31.9Z",
+  cupFull: "M52.67 7.0 67.61 7.0 78.4 7.83 88.37 9.77 90.86 10.87 91.97 12.26 83.39 107.46 81.73 109.68 76.47 111.62 65.95 113.0 50.73 112.72 39.93 110.51 38.27 109.68 36.61 107.46 28.03 12.26 30.25 10.32 34.95 8.94 52.67 7.0Z M58.2 9.77 76.74 10.6 88.92 13.09 87.81 27.48 80.07 25.54 65.95 24.44 45.19 24.99 38.27 25.82 32.19 27.48 31.08 13.09 40.77 10.87 58.2 9.77Z",
+  dog: "M92.48 22.2 97.67 22.2 101.83 23.76 103.91 25.58 104.69 27.65 105.99 28.95 112.48 31.29 113.0 32.85 111.18 37.27 109.88 38.57 107.28 39.61 102.09 39.87 100.01 41.42 98.19 47.14 95.33 53.12 94.03 60.91 92.22 64.55 88.06 69.22 83.9 71.56 82.6 73.38 81.56 90.01 82.6 93.12 85.46 94.42 86.5 97.02 84.94 97.8 80.52 97.8 78.45 96.5 77.41 92.35 75.59 89.75 74.81 77.54 74.29 74.42 73.25 72.86 68.05 72.6 61.82 71.3 49.09 65.85 45.19 66.62 37.66 75.46 31.68 79.36 28.82 82.21 27.0 86.11 26.75 90.79 29.08 92.87 29.6 94.68 29.08 95.46 26.49 95.98 23.37 95.46 22.33 93.9 23.11 79.1 26.23 75.72 28.04 71.82 29.08 59.35 28.56 59.09 26.49 61.69 23.63 63.51 23.89 62.47 23.37 62.21 20.77 64.03 16.87 64.55 17.39 63.25 14.01 63.51 10.12 61.69 11.42 61.17 7.78 58.05 7.0 55.19 13.75 57.53 19.47 57.27 23.89 54.93 31.16 47.66 41.29 42.72 45.71 41.94 66.75 42.2 75.07 39.87 77.41 38.83 80.26 35.97 87.54 25.32 89.88 23.24 92.48 22.2Z M95.59 26.62 96.89 35.71 96.37 37.27 94.03 38.57 92.22 37.79 87.54 33.89 86.24 32.33 86.24 31.03 87.02 29.21 86.76 32.33 93.25 37.79 95.07 37.79 96.37 35.71 95.59 26.62Z M46.75 67.14 49.35 67.14 51.95 68.18 52.21 68.96 50.13 72.86 42.33 80.65 41.81 84.03 42.85 87.41 44.15 88.97 46.75 89.49 47.53 90.79 47.53 91.83 46.75 92.35 42.85 92.61 40.0 91.05 35.84 79.36 36.88 77.54 41.03 73.9 46.75 67.14Z M89.36 69.48 88.32 79.1 88.32 87.67 89.88 90.79 91.96 91.05 93.25 92.35 93.51 93.9 92.22 94.68 86.76 94.16 84.94 91.31 84.16 88.45 83.12 87.41 83.12 78.58 83.9 73.38 89.36 69.48Z",
+  door: "M32.26 7.0 80.14 7.0 82.12 7.66 83.78 9.97 83.78 56.53 84.77 56.86 86.42 55.87 89.72 56.53 91.37 58.84 91.37 61.16 88.4 64.13 83.78 63.47 83.45 113.0 28.63 112.67 28.63 9.97 30.28 7.66 32.26 7.0Z",
+  flower: "M58.42 7.0 61.86 7.0 64.15 8.15 66.45 11.01 67.59 15.02 70.17 12.44 73.04 11.01 76.76 11.01 79.05 12.16 80.48 13.59 81.63 16.45 81.06 21.04 86.79 21.04 89.08 22.18 90.8 24.19 91.66 27.05 91.37 29.35 90.22 31.92 87.36 34.79 92.8 36.79 95.38 40.52 95.38 43.96 93.95 46.82 90.51 49.11 87.36 49.97 90.22 52.84 91.37 55.13 91.37 59.14 89.94 61.72 86.79 63.72 83.35 64.01 81.63 63.44 81.06 64.01 81.63 65.44 81.06 70.03 79.05 72.61 77.33 73.46 72.46 73.46 67.59 70.03 67.88 83.49 67.02 94.38 64.44 108.99 63.87 111.28 62.44 113.0 59.86 112.43 59.28 110.42 62.44 95.24 63.58 77.76 63.01 77.19 58.42 77.76 56.42 76.9 54.13 74.61 52.41 69.74 49.83 72.32 46.68 73.75 43.53 73.75 40.66 72.32 38.37 68.02 38.94 63.72 33.21 63.72 29.49 60.86 28.63 58.85 28.63 55.42 29.78 52.84 32.64 49.97 26.91 47.68 24.62 43.96 24.62 40.81 26.05 37.94 29.49 35.65 32.64 34.79 30.06 32.21 28.63 29.35 28.63 25.62 29.78 23.33 31.78 21.61 34.36 20.75 38.66 21.32 38.66 15.31 41.81 11.58 46.96 11.01 49.83 12.44 52.41 15.02 54.7 9.29 58.42 7.0Z M59.0 29.35 63.01 29.63 68.16 32.21 71.32 35.94 73.04 41.38 72.46 46.25 70.17 50.55 67.02 53.41 61.0 55.42 56.13 54.84 51.84 52.55 48.68 48.83 46.96 43.38 47.54 38.51 49.83 34.22 52.98 31.35 59.0 29.35Z",
+  gift: "M97.62 64.36 107.6 64.36 107.18 110.51 103.85 113.0 74.76 113.0 74.76 73.93 76.0 77.25 78.08 79.33 81.41 79.75 84.32 77.25 86.4 70.18 93.05 73.09 96.37 72.68 98.87 69.77 97.62 64.36Z M12.4 64.36 22.38 64.36 21.13 69.35 24.46 73.09 26.95 73.09 33.6 70.18 35.68 77.25 38.59 79.75 41.92 79.33 44.0 77.25 45.24 73.93 45.24 113.0 16.15 113.0 13.24 110.92 12.4 109.26 12.4 64.36Z M20.3 26.12 25.71 26.54 33.6 29.03 48.98 36.93 52.31 39.84 57.71 41.09 47.74 57.3 40.67 76.0 38.59 75.17 35.68 65.2 26.54 69.35 24.87 69.35 24.87 67.69 34.85 48.98 43.58 39.84 30.28 38.59 19.05 34.44 15.73 31.53 14.9 28.62 20.3 26.12Z M97.2 26.12 101.78 26.54 105.1 28.62 104.27 31.53 100.95 34.44 91.8 38.18 76.42 39.84 86.4 50.65 95.13 67.69 94.29 69.77 84.73 65.2 81.41 75.17 79.33 76.0 74.76 62.7 62.29 40.67 66.03 40.67 80.16 31.94 87.64 28.62 97.2 26.12Z M89.72 7.0 93.88 7.0 98.04 9.91 100.11 16.15 104.69 24.04 100.95 22.8 90.14 24.04 71.02 32.77 71.02 24.04 69.35 20.72 78.91 11.99 89.72 7.0Z M26.12 7.0 31.94 7.42 38.59 10.33 50.65 20.72 48.98 24.46 48.98 32.77 29.86 24.04 24.46 22.8 19.05 22.8 15.31 24.04 19.89 16.15 21.96 9.91 26.12 7.0Z",
+  hand: "M65.69 7.0 69.85 7.28 72.35 10.61 69.02 53.06 69.02 55.01 69.85 55.84 70.96 55.56 79.84 19.76 80.67 17.54 82.62 15.6 86.22 15.32 87.61 15.88 89.55 18.1 90.11 21.43 80.95 61.11 82.06 62.22 82.89 61.66 95.93 35.03 98.15 33.36 100.93 33.36 103.15 35.03 103.98 36.97 103.15 41.69 90.94 71.38 85.95 93.85 83.17 101.9 80.67 106.06 77.34 109.67 73.74 111.89 69.3 113.0 47.37 110.78 41.55 108.01 36.83 103.57 31.28 94.13 24.34 76.37 16.02 58.89 16.57 56.12 19.07 54.45 21.85 54.45 26.01 56.12 31.56 61.39 38.49 73.32 39.33 73.32 42.1 61.11 43.77 16.99 45.71 13.94 48.21 12.83 51.26 13.38 53.2 15.6 54.03 23.93 54.59 53.9 55.14 54.45 56.53 54.17 57.36 51.12 61.53 13.1 62.91 9.22 65.69 7.0Z",
+  hat: "M79.9 28.48 84.12 29.19 86.24 32.0 91.52 33.76 98.56 37.64 105.25 43.62 108.42 48.2 111.59 55.95 113.0 65.81 112.3 77.08 110.53 80.95 97.86 82.01 73.21 78.49 52.08 72.15 40.46 66.87 35.52 63.7 40.81 47.85 45.03 40.46 48.91 36.23 58.42 31.3 65.81 29.89 77.78 29.89 79.9 28.48Z M33.41 66.16 49.61 74.26 67.22 79.9 52.78 86.94 39.75 90.81 29.89 91.52 20.38 89.05 14.75 85.53 9.82 80.6 7.0 76.02 7.35 74.97 33.41 66.16Z",
+  house: "M59.0 27.0 61.0 27.0 62.43 27.86 100.14 65.86 100.14 109.29 98.43 111.29 54.71 111.57 54.43 76.14 53.0 74.71 35.57 74.71 34.43 75.57 34.14 111.57 22.43 111.57 21.0 111.0 19.86 109.29 19.86 65.57 59.0 27.0Z M66.14 75.0 75.29 75.0 75.29 92.71 66.14 92.71 65.29 91.86 65.29 75.86 66.14 75.0Z M79.29 75.0 88.43 75.0 89.29 75.86 89.29 91.86 88.43 92.71 79.0 92.43 79.29 75.0Z M59.29 8.43 61.86 9.0 112.14 59.29 113.0 62.71 111.57 65.29 109.0 66.43 105.86 65.57 60.14 19.86 14.14 65.57 11.0 66.43 8.14 65.0 7.0 62.71 7.86 59.29 59.29 8.43Z",
+  icecream: "M58.1 7.0 64.66 7.35 70.19 9.07 74.33 11.49 79.51 16.67 82.62 22.19 84.0 26.68 84.0 35.31 86.76 37.38 87.79 39.8 87.45 42.56 85.38 44.98 84.0 45.67 36.0 45.67 32.9 43.25 32.55 38.77 36.0 35.31 35.66 29.1 36.69 23.92 40.49 16.67 43.94 12.87 48.43 9.76 58.1 7.0Z M39.11 48.43 81.23 48.43 63.97 109.89 61.55 112.65 58.45 112.65 56.37 110.58 39.11 48.43Z",
+  moon: "M58.25 7.0 60.0 7.29 51.55 11.95 43.11 19.81 37.87 27.38 33.79 37.29 32.04 47.19 32.63 57.96 35.25 67.28 39.91 76.02 46.31 83.59 54.18 89.7 61.75 93.49 72.23 96.11 83.3 96.11 93.78 93.49 102.81 88.83 110.09 82.71 103.97 92.91 94.07 102.52 82.13 109.21 76.02 111.25 68.15 112.71 57.38 112.71 48.35 110.96 36.7 106.01 29.13 100.77 22.14 93.78 16.03 84.75 12.24 76.02 9.91 64.95 9.91 55.05 11.95 44.86 16.61 34.08 21.85 26.51 29.42 18.94 37.58 13.41 46.02 9.62 58.25 7.0Z",
+  pencil: "M78.82 19.43 100.57 41.18 38.42 103.33 9.42 113.0 7.35 112.31 7.35 109.55 17.01 81.23 78.82 19.43Z M19.08 85.38 34.62 100.92 21.85 105.06 14.94 98.15 19.08 85.38Z M93.32 7.0 96.77 7.35 99.88 9.07 112.31 22.19 113.0 26.34 111.62 30.13 103.68 38.07 81.93 17.01 89.87 8.38 93.32 7.0Z",
+  rabbit: "M66.99 7.0 69.37 7.34 72.1 10.07 76.87 19.27 79.26 28.13 80.28 41.77 86.07 44.15 89.48 46.54 92.89 50.29 96.3 56.42 96.3 59.49 94.59 62.56 92.21 64.6 87.44 66.65 86.07 68.69 86.07 81.64 80.96 93.57 80.96 100.05 81.98 104.48 83.01 105.84 85.39 106.18 87.78 107.89 88.46 111.98 87.1 113.0 79.94 113.0 77.55 111.98 71.42 99.71 66.31 102.77 64.26 103.12 65.62 95.96 63.92 89.82 59.49 85.05 55.74 83.35 52.67 83.35 52.67 84.03 58.13 86.07 62.22 91.53 62.9 99.37 60.17 105.16 60.85 105.84 67.33 105.84 69.71 106.86 72.1 109.93 72.1 112.32 71.08 113.0 41.08 113.0 35.97 111.3 32.56 113.0 28.47 112.66 24.38 109.25 23.7 103.8 26.43 99.71 31.54 97.66 32.56 87.44 36.99 77.89 44.83 70.05 61.87 61.19 64.94 56.76 65.96 45.86 56.08 35.29 52.33 29.84 47.22 16.88 46.88 11.09 47.56 9.73 50.63 9.39 52.33 10.07 61.53 18.25 65.62 23.7 72.44 39.38 73.8 40.4 69.71 26.77 64.26 17.23 65.28 9.39 66.99 7.0Z",
+  school: "M58.87 9.54 63.38 11.23 73.53 11.79 72.4 14.61 73.53 20.25 61.69 19.69 61.13 27.02 79.17 47.31 74.1 48.44 74.1 67.61 75.22 68.18 92.14 51.26 113.0 72.12 107.93 73.25 107.93 105.95 112.44 106.52 112.44 110.46 7.0 110.46 7.0 106.52 11.51 105.95 11.51 73.25 7.0 72.69 7.0 71.56 26.73 51.82 28.43 51.82 44.21 68.18 45.34 67.61 45.34 48.44 40.27 47.31 58.31 27.02 58.87 9.54Z M53.23 42.8 57.18 44.49 57.18 51.82 51.54 51.82 51.54 44.49 53.23 42.8Z M63.95 42.8 67.89 44.49 67.89 51.82 62.26 51.82 62.26 44.49 63.95 42.8Z M59.44 56.9 64.51 60.85 66.2 68.74 68.46 71.56 62.26 72.12 61.13 73.81 51.54 71.56 54.93 60.85 59.44 56.9Z M23.35 73.81 31.81 74.38 31.81 83.4 22.79 83.4 23.35 73.81Z M88.19 73.81 96.65 74.38 96.65 83.4 87.63 83.4 88.19 73.81Z M25.61 90.73 28.99 90.73 32.37 93.55 32.37 105.95 21.66 105.39 21.66 95.24 25.61 90.73Z M90.45 90.73 93.83 90.73 97.21 93.55 97.21 105.95 87.06 105.95 87.06 94.11 90.45 90.73Z",
+  schoolbag: "M56.96 26.37 67.75 26.93 77.44 30.25 81.31 32.74 86.57 37.72 91.55 46.02 93.77 55.43 93.77 104.97 92.1 109.13 89.89 111.34 87.12 112.72 33.71 113.0 29.56 111.06 26.51 106.91 25.96 104.97 25.96 55.43 27.9 46.85 32.32 38.83 39.24 32.19 48.38 27.76 56.96 26.37Z M56.68 33.85 68.86 34.68 74.67 36.61 78.54 38.83 82.97 42.98 85.74 47.68 87.12 52.67 87.4 56.82 84.36 48.51 78.82 42.43 72.45 38.83 68.03 37.44 61.38 36.61 50.59 37.72 46.44 39.1 42.01 41.6 35.92 47.68 33.43 52.67 32.32 56.82 32.6 52.67 33.98 47.68 36.75 42.98 39.8 39.93 46.44 36.06 56.68 33.85Z M40.63 67.61 79.1 67.61 81.86 68.16 84.08 69.55 86.57 73.98 86.57 98.89 85.19 101.93 82.97 103.87 79.37 104.97 40.35 104.97 35.92 103.31 33.71 100.55 33.15 98.61 33.15 73.98 35.64 69.55 38.69 67.89 40.63 67.61Z M39.52 70.93 81.03 71.21 83.52 74.25 83.52 98.33 82.97 99.72 80.2 101.65 39.24 101.65 38.14 101.1 36.2 98.33 36.2 74.25 37.03 72.59 39.52 70.93Z M97.64 12.26 98.47 12.54 99.58 15.03 101.79 22.5 104.01 38.55 104.01 55.43 102.9 65.12 101.51 70.38 97.09 68.44 96.81 52.67 93.77 43.26 93.21 32.46 91.0 23.05 94.32 16.41 97.64 12.26Z M21.81 11.98 25.96 17.24 28.73 23.05 26.51 32.46 25.96 43.26 23.74 48.79 22.64 54.88 22.64 68.44 18.21 70.38 15.99 58.48 15.72 38.83 18.21 21.39 21.81 11.98Z M32.05 7.0 37.86 7.28 40.9 9.49 43.67 13.64 48.38 23.88 48.38 24.44 39.52 28.03 35.64 30.8 29.28 16.41 24.3 10.04 24.3 8.66 25.13 7.83 32.05 7.0Z M82.97 7.0 93.49 7.55 95.43 8.66 95.43 10.04 90.44 16.41 84.08 30.8 80.2 28.03 71.35 24.44 76.88 12.26 79.93 8.38 82.97 7.0Z",
+  shirt: "M43.99 7.0 45.86 7.93 47.72 12.28 51.14 16.01 57.67 18.81 62.33 18.81 67.62 16.95 71.66 13.22 74.14 7.93 75.39 7.0 93.42 13.53 96.84 16.01 99.63 19.43 111.45 43.37 110.82 46.17 106.16 49.59 101.19 52.07 94.97 53.94 91.55 53.63 88.75 48.34 88.13 47.72 87.51 48.34 86.89 77.25 89.38 108.96 86.89 110.82 73.21 112.69 53.63 113.0 35.6 111.45 32.18 110.51 30.62 108.96 33.11 77.87 32.49 48.34 31.87 47.72 31.25 48.34 28.14 53.94 25.03 53.94 18.81 52.07 13.84 49.59 8.55 45.23 8.55 43.37 21.3 18.19 24.72 14.77 27.83 12.91 43.99 7.0Z",
+  shoe: "M44.98 33.59 48.09 33.93 67.42 47.4 81.58 55.34 89.52 58.1 104.02 59.83 109.2 61.55 112.31 65.01 113.0 67.77 111.62 73.98 107.48 78.13 99.53 82.62 84.69 86.07 20.47 86.07 10.45 83.65 7.69 81.23 7.0 79.16 9.07 71.91 39.46 73.98 71.91 78.82 86.41 78.82 96.43 77.44 107.48 74.33 110.24 71.91 110.58 70.53 109.89 70.19 102.99 72.95 93.66 75.02 85.03 76.06 72.95 76.06 40.15 71.22 10.11 69.15 9.07 66.39 9.42 57.76 11.83 47.74 14.6 41.87 17.36 40.15 20.81 40.49 22.88 42.56 24.61 46.71 27.37 49.47 29.44 50.16 33.93 49.81 38.77 47.74 42.56 44.64 42.22 37.04 44.98 33.59Z",
+  shower: "M44.77 7.0 61.5 7.43 64.08 20.73 67.94 29.74 74.81 37.04 88.11 44.77 93.26 49.49 97.12 57.64 95.83 60.64 85.96 63.65 65.36 65.79 38.33 65.36 26.31 63.22 22.88 61.07 23.74 54.64 27.17 49.06 39.62 40.04 43.05 36.61 45.62 31.89 46.91 26.31 46.91 18.59 44.77 7.0Z M26.31 91.54 30.6 107.85 27.6 112.57 23.74 113.0 20.73 111.28 19.45 104.85 22.45 96.69 26.31 91.54Z M76.09 78.67 81.24 86.82 82.96 93.69 82.1 97.55 78.67 100.13 73.95 99.27 71.8 95.4 76.09 78.67Z M58.93 91.54 62.79 97.12 65.36 104.42 65.36 109.14 61.5 113.0 56.78 112.14 54.64 109.14 54.64 104.85 58.07 96.69 58.93 91.54Z M93.69 91.54 97.55 96.69 100.55 105.28 100.13 110.0 96.26 113.0 91.97 112.14 89.4 107.42 92.83 97.55 93.69 91.54Z M43.48 79.1 48.2 95.4 46.05 99.27 41.33 100.13 37.9 97.55 37.04 93.26 38.76 86.82 43.48 79.1Z",
+  sock: "M52.67 7.0 90.31 7.0 91.69 8.66 91.69 52.39 92.52 56.54 87.26 58.75 84.49 60.69 80.62 64.57 77.3 70.38 75.91 75.64 75.91 82.28 77.85 88.37 70.1 93.35 55.43 107.46 54.88 107.19 52.94 98.89 48.79 91.97 41.6 85.6 37.44 83.39 31.91 81.73 48.24 66.5 51.01 62.63 53.22 57.65 54.05 53.77 54.05 48.24 51.28 12.26 51.28 8.11 52.67 7.0Z M28.03 85.32 33.29 86.15 38.55 88.37 45.75 94.46 47.96 97.78 50.45 103.87 51.28 109.4 50.73 110.51 44.36 112.72 37.17 113.0 31.63 111.62 26.1 107.74 23.05 102.21 22.78 95.56 24.71 90.03 28.03 85.32Z M93.07 60.42 94.18 60.69 95.29 62.91 97.22 68.99 97.22 73.98 96.12 77.57 94.73 79.79 90.31 83.66 81.45 86.98 79.79 81.17 79.79 76.47 80.9 72.04 83.11 67.89 86.98 63.74 93.07 60.42Z",
+  toothbrush: "M53.85 7.0 55.68 7.26 57.25 9.36 57.51 38.67 58.82 43.64 63.8 55.94 64.84 61.7 64.84 109.86 63.01 112.48 61.44 113.0 58.56 112.21 57.25 110.12 56.99 58.82 55.42 50.97 52.54 41.81 51.49 35.0 51.49 9.36 52.28 7.79 53.85 7.0Z M59.08 9.62 67.72 9.62 68.51 10.4 68.51 32.91 67.72 33.7 59.08 33.7 58.82 33.17 59.08 9.62Z",
+  towel: "M68.92 22.85 97.34 23.21 103.16 25.76 107.54 30.49 109.72 37.42 108.99 43.61 106.08 49.07 71.47 81.13 66.74 84.04 60.91 85.5 29.22 85.5 23.39 83.31 20.11 78.94 19.38 74.21 20.84 69.47 25.21 65.46 27.4 64.74 51.08 64.74 53.26 67.29 52.53 70.2 50.71 71.29 28.86 71.29 26.31 73.48 26.31 76.39 28.49 78.58 52.9 78.21 55.81 76.39 58.36 73.11 59.09 66.56 58.0 63.64 55.45 60.73 50.71 58.54 27.03 58.54 23.03 59.64 19.02 62.19 16.11 65.46 13.56 73.11 15.01 81.49 20.11 87.68 27.03 90.6 66.01 90.23 73.3 86.59 108.26 53.81 111.18 53.81 112.64 55.26 113.0 57.81 112.27 59.27 77.67 91.69 70.75 95.7 65.28 97.15 25.94 97.15 20.84 95.7 15.74 92.78 10.64 87.32 8.46 82.95 7.0 77.12 7.73 68.01 11.74 60.0 15.38 56.36 57.27 25.4 63.1 23.21 68.92 22.85Z",
+  tree: "M57.07 7.0 60.17 7.0 64.66 8.38 70.88 14.6 75.36 13.91 81.58 16.32 85.38 21.5 86.07 26.68 93.32 29.44 97.46 34.97 98.15 41.53 97.12 45.33 99.19 47.74 100.92 52.58 100.22 58.79 97.81 62.93 94.36 65.7 90.9 66.73 88.14 72.26 82.62 76.4 76.4 77.09 72.95 76.06 68.8 72.95 65.7 68.46 59.83 70.88 55.34 70.53 51.89 69.15 50.16 72.26 46.71 75.36 42.22 77.09 37.04 76.75 31.17 73.29 28.75 69.5 27.72 65.01 24.26 63.28 19.78 57.41 19.43 49.81 21.85 44.98 25.64 41.87 24.61 35.31 26.34 30.82 29.44 27.72 33.93 25.99 34.62 21.16 37.38 17.7 40.84 15.98 45.67 16.32 49.81 10.11 57.07 7.0Z M63.28 72.6 63.97 79.16 68.11 76.4 71.22 78.13 66.73 82.62 64.32 86.41 66.39 112.65 52.58 113.0 54.3 86.76 49.12 76.75 51.2 74.67 52.23 74.67 54.99 77.44 55.34 73.29 59.48 73.64 63.28 72.6Z",
+};
+
+/* ---------- 顏色 ---------- */
+const COLORS = [
+  { id: 'red',    name: '紅色',   hex: '#E23B3B' },
+  { id: 'orange', name: '橙色',   hex: '#F08A2C' },
+  { id: 'yellow', name: '黃色',   hex: '#F7C948' },
+  { id: 'green',  name: '綠色',   hex: '#3FA45C' },
+  { id: 'teal',   name: '青綠色', hex: '#2E9E8F' },
+  { id: 'blue',   name: '藍色',   hex: '#3B82D6' },
+  { id: 'purple', name: '紫色',   hex: '#8B5CD6' },
+  { id: 'pink',   name: '粉紅色', hex: '#F472A6' },
+  { id: 'brown',  name: '棕色',   hex: '#8B6239' },
+  { id: 'white',  name: '白色',   hex: '#F5F5F7' },
+  { id: 'grey',   name: '灰色',   hex: '#9AA0A6' },
+];
+const COLOR_MAP = {};
+COLORS.forEach(c => { COLOR_MAP[c.id] = c; });
+
+/* ============================================================
+   2. 情境 + 故事庫
+   ------------------------------------------------------------
+   每個故事有 6 步。難度（4／5／6 張）＝ 頭 N 步，
+   所以每個故事嘅前 4 步本身都係一個完整嘅小故事。
+   想加新故事：照抄下面格式就得。
+   ============================================================ */
+const THEMES = [
+  { id: 'home',   name: '生活自理', icon: '🏠' },
+  { id: 'school', name: '校園生活', icon: '🏫' },
+  { id: 'story',  name: '角色故事', icon: '🐱' },
+];
+const THEME_MAP = {};
+THEMES.forEach(t => { THEME_MAP[t.id] = t; });
+
+const STORIES = [
+  /* ---------------- 生活自理 ---------------- */
+  { id:'h1', theme:'home', title:'朝早起身', steps:[
+    { art:'bed',       label:'起身',     color:'blue',   img:'wake_bed' },
+    { art:'toothbrush',label:'刷牙',     color:'teal',   img:'brush_teeth' },
+    { art:'towel',     label:'抹面',     color:'green',  img:'wash_face' },
+    { art:'bowl',      label:'食早餐',   color:'orange', img:'eat_breakfast' },
+    { art:'schoolbag', label:'背包',     color:'red',    img:'pack_bag' },
+    { art:'door',      label:'出門',     color:'brown',  img:'open_door' },
+  ], variants:[
+    { name:'① 日常（先刷牙）', order:[0,1,2,3,4,5] },
+    { name:'② 常見變化（先抹面）', order:[0,2,1,3,4,5] },
+  ]},
+  { id:'h2', theme:'home', title:'梳洗出門', steps:[
+    { art:'comb',      label:'梳頭',     color:'purple', img:'comb_hair' },
+    { art:'shirt',     label:'著衫',     color:'red',    img:'dress_shirt' },
+    { art:'sock',      label:'著襪',     color:'white',  img:'wear_socks' },
+    { art:'shoe',      label:'著鞋',     color:'brown',  img:'wear_shoes' },
+    { art:'schoolbag', label:'背包',     color:'blue',   img:'pack_bag' },
+    { art:'bus',       label:'搭巴士',   color:'yellow', img:'ride_bus' },
+  ]},
+  { id:'h3', theme:'home', title:'出門返學', steps:[
+    { art:'door',      label:'出門',     color:'brown',  img:'open_door' },
+    { art:'bus',       label:'坐巴士',   color:'yellow', img:'ride_bus' },
+    { art:'school',    label:'到學校',   color:'blue',   img:'school_gate' },
+    { art:'chalkboard',label:'入到課室', color:'green',  img:'enter_classroom' },
+    { art:'clock',     label:'上堂鐘響', color:'purple', img:'clock_in_class' },
+    { art:'pencil',    label:'寫字',     color:'orange', img:'write_desk' },
+  ]},
+  { id:'h4', theme:'home', title:'沖涼梳洗', steps:[
+    { art:'shower',    label:'沖涼',     color:'blue',   img:'shower' },
+    { art:'towel',     label:'抹身',     color:'green',  img:'dry_body' },
+    { art:'comb',      label:'梳頭',     color:'purple', img:'comb_hair' },
+    { art:'shirt',     label:'著衫',     color:'red',    img:'dress_shirt' },
+    { art:'schoolbag', label:'背包',     color:'teal',   img:'pack_bag' },
+    { art:'door',      label:'出街',     color:'brown',  img:'wave_out' },
+  ], variants:[
+    { name:'① 日常（先抹身）', order:[0,1,2,3,4,5] },
+    { name:'② 變化（先梳頭）', order:[0,2,1,3,4,5] },
+  ]},
+  { id:'h5', theme:'home', title:'睡前程序', steps:[
+    { art:'bowl',      label:'食晚餐',   color:'orange', img:'eat_dinner' },
+    { art:'cupFull',   label:'飲水',     color:'blue',   img:'drink_water' },
+    { art:'toothbrush',label:'刷牙',     color:'teal',   img:'brush_teeth' },
+    { art:'book',      label:'睇書',     color:'purple', img:'read_book' },
+    { art:'bed',       label:'瞓覺',     color:'green',  img:'sleep_bed' },
+    { art:'moon',      label:'天黑咗',   color:'yellow', img:'night_window' },
+  ], variants:[
+    { name:'① 日常（先飲水）', order:[0,1,2,3,4,5] },
+    { name:'② 變化（先刷牙）', order:[0,2,1,3,4,5] },
+  ]},
+  { id:'h6', theme:'home', title:'去公園', steps:[
+    { art:'bag',       label:'攞袋',     color:'pink',   img:'take_bag' },
+    { art:'door',      label:'出門',     color:'brown',  img:'open_door' },
+    { art:'bicycle',   label:'踩單車',   color:'teal',   img:'ride_bicycle' },
+    { art:'tree',      label:'到公園',   color:'green',  img:'park_arrive' },
+    { art:'ball',      label:'玩波',     color:'red',    img:'play_ball' },
+    { art:'icecream',  label:'食雪糕',   color:'pink',   img:'icecream' },
+  ], variants:[
+    { name:'① 日常（先踩單車）', order:[0,1,2,3,4,5] },
+    { name:'② 變化（先到公園）', order:[0,1,3,2,4,5] },
+  ]},
+
+  /* ---------------- 校園生活 ---------------- */
+  { id:'s1', theme:'school', title:'上學日', steps:[
+    { art:'bed',       label:'起身',     color:'blue',   img:'wake_bed' },
+    { art:'toothbrush',label:'刷牙',     color:'teal',   img:'brush_teeth' },
+    { art:'bowl',      label:'食早餐',   color:'orange', img:'eat_breakfast' },
+    { art:'shoe',      label:'著鞋',     color:'brown',  img:'wear_shoes' },
+    { art:'schoolbag', label:'背包',     color:'red',    img:'pack_bag' },
+    { art:'bus',       label:'搭巴士',   color:'yellow', img:'ride_bus' },
+  ], variants:[
+    { name:'① 日常（先刷牙）', order:[0,1,2,3,4,5] },
+    { name:'② 常見變化（先食早餐）', order:[0,2,1,3,4,5] },
+  ]},
+  { id:'s2', theme:'school', title:'上課堂', steps:[
+    { art:'book',      label:'攞課本',   color:'purple', img:'take_book' },
+    { art:'chalkboard',label:'睇黑板',   color:'green',  img:'look_board' },
+    { art:'pencil',    label:'寫字',     color:'orange', img:'write_desk' },
+    { art:'hand',      label:'舉手',     color:'yellow', img:'raise_hand' },
+    { art:'clock',     label:'下課鐘響', color:'blue',   img:'bell_pack' },
+    { art:'bag',       label:'收好書包', color:'pink',   img:'pack_books' },
+  ]},
+  { id:'s3', theme:'school', title:'午飯時間', steps:[
+    { art:'clock',     label:'收鐘',     color:'blue',   img:'clock_in_class' },
+    { art:'pencil',    label:'放低筆',   color:'orange', img:'put_pen_down' },
+    { art:'bowl',      label:'食飯',     color:'green',  img:'canteen_lunch' },
+    { art:'cupFull',   label:'飲湯',     color:'teal',   img:'drink_soup' },
+    { art:'towel',     label:'抹嘴',     color:'pink',   img:'wipe_mouth' },
+    { art:'apple',     label:'食水果',   color:'red',    img:'eat_apple' },
+  ]},
+  { id:'s4', theme:'school', title:'放學回家', steps:[
+    { art:'clock',     label:'放學鐘響', color:'purple', img:'bell_pack' },
+    { art:'book',      label:'收拾書本', color:'green',  img:'stack_books' },
+    { art:'schoolbag', label:'背起書包', color:'red',    img:'wear_bag_walk' },
+    { art:'bus',       label:'上巴士',   color:'yellow', img:'bus_steps' },
+    { art:'house',     label:'返屋企',   color:'teal',   img:'home_arrive' },
+    { art:'dog',       label:'見到狗仔', color:'brown',  img:'meet_dog' },
+  ]},
+  { id:'s5', theme:'school', title:'課間時間', steps:[
+    { art:'cupFull',   label:'飲水',     color:'teal',   img:'corridor_water' },
+    { art:'ball',      label:'同朋友玩球', color:'red',  img:'play_ball_friend' },
+    { art:'clock',     label:'鈴聲響',   color:'yellow', img:'school_bell' },
+    { art:'chalkboard',label:'返課室',   color:'green',  img:'return_class' },
+    { art:'pencil',    label:'繼續寫字', color:'orange', img:'write_desk' },
+    { art:'book',      label:'攞新課本', color:'purple', img:'new_book' },
+  ]},
+
+  /* ---------------- 角色故事（同一個小朋友） ---------------- */
+  { id:'t1', theme:'story', title:'小明返學日', who:{ name:'小明' }, steps:[
+    { art:'bed',       label:'起床',     color:'blue',   img:'wake_bed' },
+    { art:'toothbrush',label:'刷牙',     color:'teal',   img:'brush_teeth' },
+    { art:'bowl',      label:'食早餐',   color:'orange', img:'eat_breakfast' },
+    { art:'schoolbag', label:'背書包',   color:'red',    img:'pack_bag' },
+    { art:'bus',       label:'搭巴士',   color:'yellow', img:'ride_bus' },
+    { art:'ball',      label:'同朋友玩球', color:'purple', img:'play_ball_friend' },
+  ], variants:[
+    { name:'① 日常（先刷牙）', order:[0,1,2,3,4,5] },
+    { name:'② 常見變化（先食早餐）', order:[0,2,1,3,4,5] },
+  ]},
+  { id:'t2', theme:'story', title:'小美去公園', who:{ name:'小美' }, steps:[
+    { art:'bag',       label:'攞野食袋', color:'pink',   img:'take_bag' },
+    { art:'door',      label:'出門',     color:'brown',  img:'open_door' },
+    { art:'tree',      label:'到公園',   color:'green',  img:'park_arrive' },
+    { art:'icecream',  label:'食雪糕',   color:'pink',   img:'icecream' },
+    { art:'house',     label:'返屋企',   color:'teal',   img:'home_arrive' },
+    { art:'butterfly', label:'見到蝴蝶', color:'purple', img:'see_butterfly' },
+  ]},
+  { id:'t3', theme:'story', title:'小強幫手做家務', who:{ name:'小強' }, steps:[
+    { art:'bowl',      label:'洗碗',     color:'orange', img:'wash_dishes' },
+    { art:'cup',       label:'沖杯',     color:'blue',   img:'wash_cup' },
+    { art:'towel',     label:'抹枱',     color:'green',  img:'wipe_table' },
+    { art:'shirt',     label:'摺衫',     color:'red',    img:'fold_shirt' },
+    { art:'gift',      label:'放好禮物', color:'purple', img:'gift_box' },
+    { art:'flower',    label:'放朵花',   color:'yellow', img:'flower_vase' },
+  ]},
+  { id:'t4', theme:'story', title:'小美生日會', who:{ name:'小美' }, steps:[
+    { art:'cake',      label:'食蛋糕',   color:'pink',   img:'eat_cake' },
+    { art:'balloon',   label:'吹氣球',   color:'red',    img:'balloon' },
+    { art:'ball',      label:'玩波',     color:'yellow', img:'play_ball' },
+    { art:'gift',      label:'拆禮物',   color:'purple', img:'open_gift' },
+    { art:'hat',       label:'戴帽',     color:'teal',   img:'wear_hat' },
+    { art:'icecream',  label:'食雪糕',   color:'orange', img:'icecream' },
+  ]},
+];
+
+/* ============================================================
+   3. 狀態
+   ============================================================ */
+const LS_KEY = 'story-order-v1';
+const DEFAULT_SETTINGS = { tts:true, rate:0.85, sfx:true, fs:1, showText:true, wrongHint:true, stepOpen:false };
+
+const state = {
+  settings: Object.assign({}, DEFAULT_SETTINGS),
+  students: [],
+  currentStudent: '',
+  records: [],
+  ui: { theme:'home', level:4, frame:'A', printTheme:'home' },
+  game: null,
+};
+
+/* ============================================================
+   4. 小工具
+   ============================================================ */
+const $  = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      settings: state.settings,
+      students: state.students,
+      currentStudent: state.currentStudent,
+      records: state.records,
+      ui: state.ui,
+    }));
+  } catch (e) { /* 私隱模式都唔會出事 */ }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    state.settings = Object.assign({}, DEFAULT_SETTINGS, o.settings || {});
+    state.students = o.students || [];
+    state.currentStudent = o.currentStudent || '';
+    state.records = o.records || [];
+    state.ui = Object.assign(state.ui, o.ui || {});
+  } catch (e) { /* 讀唔到就用預設 */ }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+/* ============================================================
+   5. 語音（粵語優先）＋ 音效
+   ============================================================ */
+const TTS = {
+  voices: [], ready:false,
+  init() {
+    if (!('speechSynthesis' in window)) { this.ready = false; return; }
+    const loadVoices = () => {
+      this.voices = window.speechSynthesis.getVoices() || [];
+      this.ready = this.voices.length > 0;
+    };
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  },
+  pick() {
+    if (!this.voices.length) this.voices = window.speechSynthesis.getVoices() || [];
+    const order = ['zh-HK', 'yue-HK', 'yue', 'zh-TW', 'zh-Hant', 'zh-CN', 'zh'];
+    for (const code of order) {
+      const v = this.voices.find(x => (x.lang || '').toLowerCase().startsWith(code.toLowerCase()));
+      if (v) return v;
+    }
+    return null;
+  },
+  speak(text) {
+    if (!state.settings.tts || !text) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      const v = this.pick();
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'zh-HK'; }
+      u.rate = state.settings.rate;
+      u.pitch = 1.05;
+      u.volume = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* 支援唔到就靜靜哋跳過 */ }
+  },
+  /** 逐句讀：一句接一句 */
+  speakQueue(list, done) {
+    if (!state.settings.tts || !list || !list.length) { if (done) done(); return; }
+    if (!('speechSynthesis' in window)) { if (done) done(); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const v = this.pick();
+      let i = 0;
+      const next = () => {
+        if (i >= list.length) { if (done) done(); return; }
+        const u = new SpeechSynthesisUtterance(String(list[i++]));
+        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'zh-HK'; }
+        u.rate = state.settings.rate;
+        u.pitch = 1.05;
+        u.onend = next;
+        u.onerror = next;
+        window.speechSynthesis.speak(u);
+      };
+      next();
+    } catch (e) { if (done) done(); }
+  },
+  stop() { try { window.speechSynthesis.cancel(); } catch (e) {} },
+};
+
+const SFX = {
+  ctx: null,
+  beep(kind) {
+    if (!state.settings.sfx) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = this.ctx || new AC();
+      const c = this.ctx;
+      const notes = kind === 'ok' ? [660, 880]
+                  : kind === 'no' ? [300, 240]
+                  : kind === 'tick' ? [880, 1175]      /* 放啱：柔和上行音 */
+                  : kind === 'soft' ? [392]             /* 放錯：低音，唔刺耳 */
+                  : [520];
+      const vol = (kind === 'tick' || kind === 'soft') ? 0.09 : 0.16;
+      notes.forEach((f, i) => {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(c.destination);
+        const t0 = c.currentTime + i * 0.13;
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        o.start(t0); o.stop(t0 + 0.2);
+      });
+    } catch (e) { /* 冇聲都照玩 */ }
+  },
+};
+
+/* ============================================================
+   6. 圖卡
+   ============================================================ */
+function cardSvg(art, colorId, size) {
+  const path = ART_PATH[art];
+  const hex = (COLOR_MAP[colorId] || COLORS[0]).hex;
+  const inner = path
+    ? `<path d="${path}" fill="${hex}" fill-rule="evenodd" stroke="#2A3142" stroke-width="4" stroke-linejoin="round"/>`
+    : `<circle cx="60" cy="60" r="42" fill="${hex}" stroke="#2A3142" stroke-width="5"/>`;
+  return `<svg viewBox="0 0 120 120" width="${size || 96}" height="${size || 96}" aria-hidden="true" focusable="false">${inner}</svg>`;
+}
+
+/** 場景插畫（AI 生成嘅完整背景人物圖）；圖片載入失敗就自動換返剪影 */
+function cardImg(step, size) {
+  const s = size || 96;
+  return `<img class="card-img" src="images/${step.img}.jpg" width="${s}" height="${s}" ` +
+         `alt="${esc(step.label)}" data-fb="${step.art}|${step.color}" data-w="${s}">`;
+}
+
+/** 主角大頭像 */
+function portraitImg(size) {
+  return `<img class="who-img" src="images/portrait.jpg" width="${size || 26}" height="${size || 26}" alt="小朋友">`;
+}
+
+/* 圖片萬一漏咗／壞咗 → 自動換返剪影，遊戲照樣玩得 */
+document.addEventListener('error', function (e) {
+  const el = e.target;
+  if (!el || el.tagName !== 'IMG' || !el.classList.contains('card-img') || el.dataset.done) return;
+  el.dataset.done = '1';
+  const p = (el.dataset.fb || '').split('|');
+  if (p[0]) el.outerHTML = cardSvg(p[0], p[1], el.dataset.w || 96);
+}, true);
+
+function labelOf(step) { return step.label; }
+
+/* ============================================================
+   7. 句式：先／後／然後
+   ------------------------------------------------------------
+   講法①：先⋯，然後⋯，然後⋯，後⋯
+   講法②：先⋯，後⋯，然後⋯，然後⋯
+   兩種都包含「先／後／然後」三個詞。
+   ============================================================ */
+function prefixFor(pos, n, frame) {
+  if (pos === 0) return '先';
+  /* 簡化講法：中間步驟淨係用逗號（冇連接詞），但最後一步仍然用「後」 */
+  if (frame === 'C') return pos === n - 1 ? '後' : '';
+  if (frame === 'B') return pos === 1 ? '後' : '然後';
+  return pos === n - 1 ? '後' : '然後';
+}
+
+function sentenceFor(story, pos, n, frame) {
+  const step = story.steps[pos];
+  const name = story.who ? story.who.name : '';
+  const p = prefixFor(pos, n, frame);
+  /* 講法③：只保留「先」「後」，中間用逗號 —— 連接詞負擔最細 */
+  if (frame === 'C') {
+    if (pos === 0) return `${name}先${step.label}。`;
+    if (pos === n - 1) return name ? `後，${name}${step.label}。` : `後${step.label}。`;
+    return `${name}${step.label}，`;
+  }
+  if (story.who) {
+    return pos === 0
+      ? `${story.who.name}${p}${step.label}。`
+      : `${p}，${story.who.name}${step.label}。`;
+  }
+  return `${p}${step.label}。`;
+}
+
+function sentencesOf(story, n, frame) {
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(sentenceFor(story, i, n, frame));
+  return out;
+}
+
+function fullStoryText(story, n, frame) {
+  const s = sentencesOf(story, n, frame).join('');
+  return story.who ? `${story.who.name}同你講：${s}` : s;
+}
+
+/* ============================================================
+   8. 畫面切換
+   ============================================================ */
+function showScreen(id) {
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ============================================================
+   9. 首頁
+   ============================================================ */
+function renderThemes() {
+  $('#theme-chips').innerHTML = THEMES.map(t => `
+    <button class="chip ${state.ui.theme === t.id ? 'on' : ''}" data-theme="${t.id}">
+      <span class="dot">${t.icon}</span>${t.name}
+    </button>`).join('');
+  $$('#theme-chips .chip').forEach(b => b.addEventListener('click', () => {
+    state.ui.theme = b.dataset.theme; save(); renderThemes(); renderStoryList();
+  }));
+}
+
+function renderLevels() {
+  /* 難度梯：細張到大張。中度智障學生 2–4 張最穩，5–6 張屬高負荷。 */
+  const lv = [
+    { n:2, label:'2 張', sub:'初階', note:'最穩陣：只排 2 張，句式自然變成「先⋯⋯後⋯⋯」。' },
+    { n:3, label:'3 張', sub:'進階', note:'3 張：先、然後、後 各出現一次，學生較易掌握。' },
+    { n:4, label:'4 張', sub:'標準', note:'4 張：一般中度智障學生嘅實際上限，建議用呢個做基準。' },
+    { n:5, label:'5 張', sub:'負荷高', note:'5 張：負荷開始高，需要老師全程支援（開「逐格開放」）。' },
+    { n:6, label:'6 張', sub:'高負荷', note:'6 張：風險高，建議只做個別評估／能力較好嘅學生。' },
+  ];
+  $('#level-chips').innerHTML = lv.map(o => `
+    <button class="chip ${state.ui.level === o.n ? 'on' : ''}" data-level="${o.n}">
+      <span class="dot">${o.n}</span>張圖卡<small>${o.sub}</small>
+    </button>`).join('');
+  $$('#level-chips .chip').forEach(b => b.addEventListener('click', () => {
+    state.ui.level = parseInt(b.dataset.level, 10); save(); renderLevels(); renderStoryList();
+  }));
+  const cur = lv.find(o => o.n === state.ui.level);
+  $('#level-note').innerHTML = cur ? ('💡 ' + cur.note) : '';
+}
+
+function renderStoryList() {
+  const list = STORIES.filter(s => s.theme === state.ui.theme);
+  $('#story-list').innerHTML = list.map(s => {
+    const pics = s.steps.slice(0, state.ui.level)
+      .map(st => cardImg(st, 30)).join('');
+    return `<button class="story-item" data-story="${s.id}">
+      <div class="t">${s.who ? '🐾 ' : ''}${esc(s.title)}</div>
+      <div class="pics">${pics}</div>
+      <div class="meta">${state.ui.level} 張圖卡 · ${THEME_MAP[s.theme].name}${
+        (s.variants && s.variants.length > 1) ? ` · ${s.variants.length} 個次序版本` : ''}</div>
+    </button>`;
+  }).join('');
+  $$('#story-list .story-item').forEach(b => b.addEventListener('click', () => {
+    startStory(b.dataset.story);
+  }));
+}
+
+function renderStudentSelect() {
+  const sel = $('#student-select');
+  const opts = ['<option value="">（未指定學生）</option>'].concat(
+    state.students.map(n => `<option value="${esc(n)}" ${n === state.currentStudent ? 'selected' : ''}>${esc(n)}</option>`)
+  );
+  sel.innerHTML = opts.join('');
+  sel.value = state.currentStudent || '';
+}
+
+function renderStudentList() {
+  const box = $('#student-list');
+  if (!state.students.length) {
+    box.innerHTML = '<div class="student-row"><span class="nm">未有學生，喺上面加一個。</span></div>';
+    return;
+  }
+  box.innerHTML = state.students.map((n, i) => `
+    <div class="student-row">
+      <span class="nm">${esc(n)}</span>
+      <button class="btn small ghost" data-use="${i}">做呢個學生</button>
+      <button class="btn small ghost" data-del="${i}">🗑️</button>
+    </div>`).join('');
+  $$('#student-list [data-use]').forEach(b => b.addEventListener('click', () => {
+    state.currentStudent = state.students[parseInt(b.dataset.use, 10)];
+    save(); renderStudentSelect(); renderStudentList(); toast('已揀：' + state.currentStudent);
+  }));
+  $$('#student-list [data-del]').forEach(b => b.addEventListener('click', () => {
+    const i = parseInt(b.dataset.del, 10);
+    const name = state.students[i];
+    if (!confirm('刪除學生「' + name + '」？（之前嘅記錄會保留）')) return;
+    state.students.splice(i, 1);
+    if (state.currentStudent === name) state.currentStudent = '';
+    save(); renderStudentSelect(); renderStudentList();
+  }));
+}
+
+function addStudent() {
+  const input = $('#new-student');
+  const name = (input.value || '').trim();
+  if (!name) { toast('請先輸入學生名'); input.focus(); return; }
+  if (state.students.indexOf(name) >= 0) { toast('已經有呢個學生'); return; }
+  state.students.push(name);
+  state.currentStudent = name;
+  save();
+  input.value = '';
+  renderStudentSelect(); renderStudentList();
+  toast('已新增並揀選：' + name);
+}
+
+/* ============================================================
+   10. 排卡關
+   ============================================================ */
+function storyById(id) { return STORIES.find(s => s.id === id) || null; }
+
+function startStory(id, variantIdx) {
+  const story = storyById(id);
+  if (!story) return;
+  const n = Math.min(state.ui.level, story.steps.length);
+  const vs = (story.variants && story.variants.length)
+    ? story.variants
+    : [{ name:'標準次序', order: story.steps.map((_, i) => i) }];
+  const vIdx = Math.min(variantIdx === undefined ? 0 : variantIdx, vs.length - 1);
+  const v = vs[vIdx];
+  const steps = v.order.map(i => story.steps[i]).slice(0, n)
+    .map((s, i) => Object.assign({ uid: 'c' + i }, s));
+  state.game = {
+    story, n, steps, variants: vs, variantIdx: vIdx,
+    slots: new Array(n).fill(null),
+    placed: new Array(n).fill(null),      /* true 放啱 / false 放錯 / null 未放 */
+    open: state.settings.stepOpen ? 1 : n, /* 逐格開放：而家開咗幾多格 */
+    tray: shuffle(steps.map(s => s.uid)),
+    hints: 0,
+    orderOK: false,
+    demonstrated: false,
+    revealed: 0,
+    frame: state.ui.frame,
+    rec: { orderOK: null, story: null, xian: null, hou: null, ranhou: null },
+  };
+  renderPlay();
+  showScreen('sc-play');
+}
+
+function renderPlay() {
+  const g = state.game;
+  if (!g) return;
+  const st = g.story;
+  $('#play-title').innerHTML =
+    (st.who ? `<span class="who">${portraitImg(26)}${esc(st.who.name)}</span>` : '') +
+    `<span>${esc(st.title)}</span>`;
+  const pre = [];
+  for (let i = 0; i < g.n; i++) pre.push(prefixFor(i, g.n, g.frame) || '⋯');
+  $('#task-text').textContent =
+    `將 ${g.n} 張圖卡由左至右排好次序（${pre.join(' → ')}）` +
+    (state.settings.stepOpen && g.open < g.n ? `　·　而家開咗第 1 至 ${g.open} 格` : '');
+  renderVariants();
+  renderFrameToggle();
+  renderSlots();
+  renderTray();
+  $('#feedback').className = 'feedback';
+  $('#feedback').textContent = '';
+  $('#btn-to-story').style.display = 'none';
+}
+
+/* ---------- 情境版本（例如晨間：先刷牙 / 先抹面） ---------- */
+function renderVariants() {
+  const g = state.game;
+  const box = $('#variant-toggle');
+  if (!g || !g.story.variants || g.story.variants.length < 2) { box.innerHTML = ''; return; }
+  box.innerHTML = '<span class="vt-label">版本</span>' + g.variants.map((v, i) =>
+    `<button class="chip ${i === g.variantIdx ? 'on' : ''}" data-var="${i}">${esc(v.name)}</button>`).join('');
+  $$('#variant-toggle .chip').forEach(b => b.addEventListener('click', () => {
+    const i = parseInt(b.dataset.var, 10);
+    if (i === state.game.variantIdx) return;
+    const name = state.game.variants[i].name;
+    startStory(state.game.story.id, i);
+    toast('已換成：' + name);
+  }));
+}
+
+function renderFrameToggle() {
+  const html = `
+    <button class="chip ${state.ui.frame === 'A' ? 'on' : ''}" data-frame="A">講法① 先…然後…後</button>
+    <button class="chip ${state.ui.frame === 'B' ? 'on' : ''}" data-frame="B">講法② 先…後…然後</button>
+    <button class="chip ${state.ui.frame === 'C' ? 'on' : ''}" data-frame="C">講法③ 先…後…（少連接詞）</button>`;
+  $('#frame-toggle').innerHTML = html;
+  $('#frame-toggle2').innerHTML = html;
+  $$('[data-frame]').forEach(b => b.addEventListener('click', () => {
+    state.ui.frame = b.dataset.frame;
+    if (state.game) state.game.frame = b.dataset.frame;
+    save(); renderFrameToggle(); renderSlots(); renderTray();
+    if (state.game && state.game.story) {
+      renderSentences();
+      renderMiniCards();
+      const box = $('#answer-box');
+      if (box && box.classList.contains('show')) {
+        const all = sentencesOf(state.game.story, state.game.n, state.ui.frame);
+        box.innerHTML = all.slice(0, Math.max(1, state.game.revealed || 1))
+          .map(s => `<div>${esc(s)}</div>`).join('');
+      }
+    }
+  }));
+}
+
+function renderSlots() {
+  const g = state.game;
+  const shown = Math.max(1, g.open);
+  const html = g.slots.map((uid, i) => {
+    if (i >= shown) return '';
+    const p = prefixFor(i, g.n, g.frame) || '⋯';
+    const step = uid ? g.steps.find(s => s.uid === uid) : null;
+    const mark = g.placed[i];
+    const extra = mark === true ? ' right' : mark === false ? ' mis' : '';
+    return `<div class="slot ${step ? 'filled' : ''}${extra}" data-slot="${i}" role="button" tabindex="0"
+              aria-label="第${i+1}格 ${p}">
+      <span class="idx">${i + 1}</span>
+      <span class="pre">${p}</span>
+      ${step ? cardImg(step, 96) + `<span class="lab">${esc(step.label)}</span>` : ''}
+      ${mark === true ? '<span class="tick">✓</span>' : ''}
+      ${mark === false ? '<span class="fix">撳其他張換過</span>' : ''}
+    </div>`;
+  }).join('');
+  $('#slots').innerHTML = html;
+  $$('#slots .slot').forEach(el => {
+    const act = () => {
+      const i = parseInt(el.dataset.slot, 10);
+      if (g.slots[i]) { g.slots[i] = null; g.placed[i] = null; renderSlots(); renderTray(); }
+    };
+    el.addEventListener('click', act);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  });
+}
+
+function renderTray() {
+  const g = state.game;
+  const html = g.tray.map(uid => {
+    const step = g.steps.find(s => s.uid === uid);
+    const used = g.slots.indexOf(uid) >= 0;
+    return `<button class="pcard ${used ? 'dim' : ''}" data-uid="${uid}" ${used ? 'disabled' : ''}>
+      ${cardImg(step, 92)}<span class="lab">${esc(step.label)}</span>
+    </button>`;
+  }).join('');
+  $('#tray').innerHTML = html;
+  $$('#tray .pcard').forEach(b => b.addEventListener('click', () => {
+    const uid = b.dataset.uid;
+    /* 目標格 = 第一個未排好嘅位（空嘅，或者之前放錯嘅）→ 撳新卡直接換過 */
+    let i = -1;
+    for (let k = 0; k < g.n; k++) {
+      if (!g.slots[k]) { i = k; break; }
+      if (g.placed[k] === false) { i = k; break; }
+    }
+    if (i < 0) { toast('所有格都排啱晒啦！'); return; }
+    g.slots[i] = uid;
+    const right = (uid === g.steps[i].uid);
+    g.placed[i] = right;
+    if (right) {
+      /* 即時回饋：放啱 → 綠色 ✓ + 柔和提示音 */
+      SFX.beep('tick');
+      toast('✓ 呢張啱晒！');
+      if (state.settings.stepOpen && g.open === i + 1 && g.open < g.n) {
+        g.open = g.open + 1;                    /* 放啱一格，先開下一格 */
+      }
+    } else if (state.settings.wrongHint) {
+      SFX.beep('soft');
+      toast('💡 再睇一睇，撳返其他張試下');
+    }
+    renderSlots(); renderTray();
+    if (g.slots.every(x => x) && g.placed.every(x => x === true)) celebrateOrder();
+  }));
+}
+
+/* ---------- 全部排啱：慶祝 + 出故事掣 ---------- */
+function celebrateOrder() {
+  const g = state.game;
+  if (!g) return;
+  g.orderOK = true;
+  SFX.beep('ok');
+  const text = fullStoryText(g.story, g.n, g.frame);
+  TTS.speak(text);
+  const sents = sentencesOf(g.story, g.n, g.frame)
+    .map(s => `<span style="display:inline-block;margin:3px 6px 0 0">${esc(s)}</span>`).join('');
+  setFeedback('good', '');
+  $('#feedback').innerHTML = '✅ 全部排啱晒！<br>' + sents;
+  $('#btn-to-story').style.display = '';
+  renderSlots();
+}
+
+/* ---------- 老師隨時提示 ---------- */
+function teacherHint() {
+  const g = state.game;
+  if (!g) return;
+  g.hints++;
+  let i = -1;
+  for (let k = 0; k < g.n; k++) { if (!g.slots[k] || g.slots[k] !== g.steps[k].uid) { i = k; break; } }
+  if (i < 0) { setFeedback('info', '已經全部排啱晒啦！'); return; }
+  const step = g.steps[i];
+  const cardEl = $('#tray .pcard[data-uid="' + step.uid + '"]');
+  if (cardEl) cardEl.classList.add('flash');
+  setTimeout(() => { if (cardEl) cardEl.classList.remove('flash'); }, 3200);
+  setFeedback('warn', '💡 第 ' + (i + 1) + ' 格應該係「' + step.label + '」（閃爍緊嗰張）。');
+  TTS.speak('第' + (i + 1) + '格應該係' + step.label);
+}
+
+function setFeedback(kind, msg) {
+  const f = $('#feedback');
+  f.className = 'feedback show ' + kind;
+  f.textContent = msg;
+}
+
+function checkOrder() {
+  const g = state.game;
+  if (!g) return;
+  if (g.slots.some(s => !s)) {
+    setFeedback('info', '仲有卡未放埋㗎 —— 睇吓邊個格仔係空嘅。');
+    TTS.speak('仲有卡未放埋');
+    return;
+  }
+  const wrongAt = g.slots.findIndex((uid, i) => uid !== g.steps[i].uid);
+  if (wrongAt < 0) {
+    g.orderOK = true;
+    SFX.beep('ok');
+    celebrateOrder();
+    return;
+  }
+  /* 答錯：提示層級 L1 → L2 → L3 */
+  g.hints++;
+  SFX.beep('no');
+  const step = g.steps[wrongAt];
+  g.placed[wrongAt] = false;
+  const slotEl = $('#slots .slot[data-slot="' + wrongAt + '"]');
+  if (slotEl) slotEl.classList.add('wrong');
+  setTimeout(() => { if (slotEl) slotEl.classList.remove('wrong'); }, 800);
+
+  if (g.hints === 1) {
+    setFeedback('warn', '💡 再睇一睇：第 ' + (wrongAt + 1) + ' 張似乎唔啱。撳 🔊 聽題目，或者試下換一張卡。');
+    TTS.speak('第' + (wrongAt + 1) + '張似乎唔啱，再睇一睇');
+  } else if (g.hints === 2) {
+    const cardEl = $('#tray .pcard[data-uid="' + step.uid + '"]');
+    if (cardEl) cardEl.classList.add('flash');
+    setTimeout(() => { if (cardEl) cardEl.classList.remove('flash'); }, 2600);
+    setFeedback('warn', '💡 第 ' + (wrongAt + 1) + ' 張應該係「' + step.label + '」（閃爍緊嗰張）。');
+    TTS.speak('第' + (wrongAt + 1) + '張應該係' + step.label);
+  } else {
+    g.demonstrated = true;
+    /* 呢張卡如果喺其他格，先拎返出嚟，避免一張卡出現兩次 */
+    g.slots = g.slots.map(s => (s === step.uid ? null : s));
+    g.slots[wrongAt] = step.uid;
+    g.placed[wrongAt] = true;
+    setFeedback('warn', '👨‍🏫 老師示範：第 ' + (wrongAt + 1) + ' 張已經幫你放好做「' + step.label + '」，再試下第 ' + (wrongAt + 2) + ' 張。');
+    TTS.speak(step.label);
+    renderSlots(); renderTray();
+  }
+}
+
+/* ============================================================
+   11. 故事關
+   ============================================================ */
+function renderStoryScreen() {
+  const g = state.game;
+  if (!g) return;
+  const st = g.story;
+  $('#story-title').innerHTML =
+    (st.who ? `<span class="who">${portraitImg(26)}${esc(st.who.name)}</span>` : '') +
+    `<span>${esc(st.title)}</span>`;
+  renderFrameToggle();
+  renderMiniCards();
+  renderSentences();
+  g.revealed = 0;
+  $('#answer-box').className = 'answer-box';
+  $('#answer-box').textContent = '';
+  $('#btn-reveal-next').style.display = 'none';
+  renderRec();
+}
+
+function renderMiniCards() {
+  const g = state.game;
+  $('#mini-cards').innerHTML = g.slots.map((uid, i) => {
+    const step = g.steps.find(s => s.uid === uid) || g.steps[i];
+    const p = prefixFor(i, g.n, g.frame) || '⋯';
+    return `<div class="mini-card">
+      <div class="pre">${p}</div>
+      ${cardImg(step, 44)}
+      <div class="lab">${esc(step.label)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSentences() {
+  const g = state.game;
+  const sents = sentencesOf(g.story, g.n, g.frame);
+  const hide = !state.settings.showText;
+  $('#sentences').innerHTML = sents.map((s, i) => {
+    const step = g.steps[i];
+    const kw = s.match(/^(先|後|然後)/);
+    const txt = kw
+      ? `<span class="kw">${kw[1]}</span>${esc(s.slice(kw[1].length))}`
+      : esc(s);
+    return `<div class="sent ${hide ? 'hide-txt' : ''}" data-sent="${i}" role="button" tabindex="0">
+      ${cardImg(step, 46)}
+      <span class="txt">${txt}</span>
+      <span class="play">🔊</span>
+    </div>`;
+  }).join('');
+  $$('#sentences .sent').forEach(el => {
+    const act = () => TTS.speak(sents[parseInt(el.dataset.sent, 10)]);
+    el.addEventListener('click', act);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  });
+}
+
+/* ---------- 「睇答案」：可以只顯示一部分 ---------- */
+function revealAnswer(advance) {
+  const g = state.game;
+  if (!g) return;
+  g.demonstrated = true;
+  const mode = $('#ans-level').value;
+  const all = sentencesOf(g.story, g.n, g.frame);
+  let count;
+  if (mode === 'all') count = all.length;
+  else if (mode === 'two') count = Math.min(2, all.length);
+  else count = advance ? Math.min((g.revealed || 1) + 1, all.length) : Math.min(g.revealed || 1, all.length);
+  g.revealed = count;
+  const box = $('#answer-box');
+  box.innerHTML = all.slice(0, count).map(s => `<div>${esc(s)}</div>`).join('');
+  box.className = 'answer-box show';
+  $('#btn-reveal-next').style.display = (mode === 'step' && count < all.length) ? '' : 'none';
+  TTS.speak(all.slice(0, count).join(''));
+}
+
+const REC_ITEMS = [
+  { key:'orderOK', label:'排列全部啱' },
+  { key:'story',   label:'讀出完整故事' },
+  { key:'xian',    label:'用咗「先」' },
+  { key:'hou',     label:'用咗「後」' },
+  { key:'ranhou',  label:'用咗「然後」' },
+];
+
+function renderRec() {
+  const g = state.game;
+  $('#rec-grid').innerHTML = REC_ITEMS.map(it => {
+    const v = g.rec[it.key];
+    const cls = v === true ? 'ok' : v === false ? 'no' : '';
+    const mark = v === true ? '✔️' : v === false ? '✘' : '—';
+    return `<button class="rec ${cls}" data-rec="${it.key}">
+      <span class="lbl">${it.label}</span><span class="mark">${mark}</span>
+    </button>`;
+  }).join('');
+  $$('#rec-grid .rec').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.rec;
+    const cur = g.rec[k];
+    g.rec[k] = cur === null ? true : cur === true ? false : null;
+    renderRec();
+  }));
+}
+
+function saveRecord() {
+  const g = state.game;
+  if (!g) return;
+  const rec = {
+    ts: new Date().toISOString(),
+    student: state.currentStudent || '未指定',
+    theme: g.story.theme,
+    themeName: THEME_MAP[g.story.theme].name,
+    storyId: g.story.id,
+    title: g.story.title,
+    n: g.n,
+    frame: g.frame === 'A' ? '講法①' : '講法②',
+    orderOK: g.rec.orderOK === null ? g.orderOK : g.rec.orderOK,
+    hints: g.hints,
+    demonstrated: g.demonstrated,
+    story: g.rec.story,
+    xian: g.rec.xian,
+    hou: g.rec.hou,
+    ranhou: g.rec.ranhou,
+  };
+  state.records.push(rec);
+  save();
+  toast('已儲存 ✅');
+  const next = nextStory(g.story.id, g.story.theme);
+  if (next) startStory(next.id);
+  else { renderStoryList(); showScreen('sc-home'); }
+}
+
+function nextStory(currentId, theme) {
+  const list = STORIES.filter(s => s.theme === theme);
+  const i = list.findIndex(s => s.id === currentId);
+  return list[(i + 1) % list.length];
+}
+
+/* ============================================================
+   12. 報告
+   ============================================================ */
+function renderReport() {
+  const rs = state.records;
+  const total = rs.length;
+  const okOrder = rs.filter(r => r.orderOK === true).length;
+  const withStory = rs.filter(r => r.story === true).length;
+  const allWords = rs.filter(r => r.xian === true && r.hou === true && r.ranhou === true).length;
+  const avgHints = total ? (rs.reduce((a, r) => a + (r.hints || 0), 0) / total).toFixed(1) : '0';
+
+  $('#kpis').innerHTML = `
+    <div class="kpi"><div class="v">${total}</div><div class="k">完成故事組數</div></div>
+    <div class="kpi"><div class="v">${total ? Math.round(okOrder / total * 100) : 0}%</div><div class="k">排序全對率</div></div>
+    <div class="kpi"><div class="v">${avgHints}</div><div class="k">平均提示次數</div></div>
+    <div class="kpi"><div class="v">${total ? Math.round(withStory / total * 100) : 0}%</div><div class="k">讀出故事率</div></div>
+    <div class="kpi"><div class="v">${total ? Math.round(allWords / total * 100) : 0}%</div><div class="k">用齊先／後／然後</div></div>`;
+
+  if (!total) {
+    $('#record-table').innerHTML = '<table><tbody><tr><td>暫時未有記錄。做完一個故事，老師記錄咗之後就會出現。</td></tr></tbody></table>';
+    return;
+  }
+  const rows = rs.slice().reverse().map(r => `
+    <tr>
+      <td>${new Date(r.ts).toLocaleString('zh-HK')}</td>
+      <td>${esc(r.student)}</td>
+      <td>${esc(r.title)}</td>
+      <td>${r.n} 張</td>
+      <td class="${r.orderOK === true ? 'good' : r.orderOK === false ? 'bad' : ''}">${mark(r.orderOK)}</td>
+      <td class="${r.story === true ? 'good' : r.story === false ? 'bad' : ''}">${mark(r.story)}</td>
+      <td>${mark(r.xian)}</td>
+      <td>${mark(r.hou)}</td>
+      <td>${mark(r.ranhou)}</td>
+      <td>${r.hints}</td>
+      <td>${r.demonstrated ? '需示範' : '—'}</td>
+    </tr>`).join('');
+  $('#record-table').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>時間</th><th>學生</th><th>故事</th><th>卡數</th>
+        <th>排啱</th><th>讀出故事</th><th>先</th><th>後</th><th>然後</th>
+        <th>提示</th><th>示範</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function mark(v) {
+  if (v === true) return '✔️';
+  if (v === false) return '✘';
+  return '—';
+}
+
+function exportCsv() {
+  const head = ['日期時間','學生','情境','故事','卡數','句式','排列全對','提示次數','需示範','讀出故事','用咗先','用咗後','用咗然後'];
+  const lines = [head.join(',')].concat(state.records.map(r => [
+    new Date(r.ts).toLocaleString('zh-HK'),
+    r.student, r.themeName, r.title, r.n, r.frame,
+    yn(r.orderOK), r.hints, r.demonstrated ? '是' : '否',
+    yn(r.story), yn(r.xian), yn(r.hou), yn(r.ranhou)
+  ].join(',')));
+  const csv = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '小故事大次序_記錄_' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+function yn(v) {
+  if (v === true) return '讀到';
+  if (v === false) return '冇讀到';
+  return '未記錄';
+}
+
+/* ============================================================
+   13. 列印
+   ============================================================ */
+function printThemeChips() {
+  $('#print-theme-chips').innerHTML = THEMES.map(t => `
+    <button class="chip ${state.ui.printTheme === t.id ? 'on' : ''}" data-print-theme="${t.id}">
+      <span class="dot">${t.icon}</span>${t.name}
+    </button>`).join('');
+  $$('#print-theme-chips .chip').forEach(b => b.addEventListener('click', () => {
+    state.ui.printTheme = b.dataset.printTheme; save(); printThemeChips();
+  }));
+}
+
+function printStories() {
+  return STORIES.filter(s => s.theme === state.ui.printTheme);
+}
+
+function buildPrintCards() {
+  const pages = printStories().map(s => {
+    const n = state.ui.level;
+    const steps = s.steps.slice(0, n);
+    const shuffled = shuffle(steps);
+    const slots = steps.map((st, i) => `
+      <div class="p-slot">
+        <div class="no">${i + 1}</div>
+        <div style="font-size:10pt;font-weight:800;margin-top:1mm">${prefixFor(i, n, 'A')}</div>
+        <div style="font-size:8pt;color:#666;margin-top:1mm">（貼卡喺度）</div>
+      </div>`).join('');
+    const cards = shuffled.map(st => `
+      <div class="p-card">${cardImg(st, 28)}
+        <div class="cut">${esc(st.label)}</div>
+      </div>`).join('');
+    return `<div class="p-page">
+      <div class="p-title">🧩 ${esc(s.title)} <span style="font-size:11pt">（${THEME_MAP[s.theme].name}・${n} 張）</span></div>
+      <div class="p-sub">目標：能按事情先後排列 ${n} 張圖卡，並用「先／後／然後」講出故事。<br>
+        步驟①　將下面啲卡剪出，貼返去上面啲格仔（由「先」到「後」）。<br>
+        步驟②　排好之後，用短句講出故事：「先＿＿＿，然後＿＿＿，……後＿＿＿。」</div>
+      <div class="p-words">故事卡次序（由左至右）</div>
+      <div class="p-grid">${slots}</div>
+      <div class="p-words">剪下啲圖卡，剪亂佢哋：</div>
+      <div class="p-cards">${cards}</div>
+      <div class="p-words">我嘅故事（可以畫，可以寫，可以講出嚟）</div>
+      <div style="font-size:12pt;line-height:2.2">
+        先 <span class="p-line"></span>，然後 <span class="p-line"></span>，
+        然後 <span class="p-line"></span>，後 <span class="p-line"></span>。
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="p-page" style="padding-bottom:0">
+      <div class="p-title">🧩 小故事大次序 · 圖卡組</div>
+      <div class="p-sub">學生：________________　日期：____________　導師：________________<br>
+      情境：${esc(THEME_MAP[state.ui.printTheme].name)}　卡數：${state.ui.level} 張<br>
+      用法：印出嚟剪卡 → 學生排次序 → 用「先／後／然後」講故事。</div>
+    </div>` + pages;
+}
+
+function buildPrintAnswer() {
+  const pages = printStories().map(s => {
+    const n = state.ui.level;
+    const steps = s.steps.slice(0, n);
+    const rows = steps.map((st, i) => `
+      <div class="rowb">${i + 1}. <b>${prefixFor(i, n, 'A')}</b> ${esc(st.label)}</div>`).join('');
+    const sents = sentencesOf(s, n, 'A').map(x => `<div class="rowb">${esc(x)}</div>`).join('');
+    return `<div class="p-page">
+      <div class="p-title">👩‍🏫 老師版答案 · ${esc(s.title)}</div>
+      <div class="p-sub">正確次序（${THEME_MAP[s.theme].name}・${n} 張）</div>
+      <div class="p-answer">${rows}</div>
+      <div class="p-words">完整故事（講法①）</div>
+      <div class="p-answer">${sents}</div>
+      <div class="p-words">完整故事（講法②）</div>
+      <div class="p-answer">${sentencesOf(s, n, 'B').map(x => `<div class="rowb">${esc(x)}</div>`).join('')}</div>
+    </div>`;
+  }).join('');
+  return `<div class="p-page" style="padding-bottom:0">
+      <div class="p-title">👩‍🏫 老師版答案 · 圖卡組</div>
+      <div class="p-sub">呢一頁係俾老師用，唔好俾學生睇。<br>提示層級：L1 重讀題目 → L2 話你知邊張啱 → L3 直接示範（記「需示範」）。</div>
+    </div>` + pages;
+}
+
+function buildPrintRecord() {
+  const stories = printStories();
+  const rows = stories.map(s => `
+    <tr><td>${esc(s.title)}</td>
+      <td style="width:120px">☐ 啱 ☐ 錯</td>
+      <td style="width:110px">☐ 有 ☐ 冇</td>
+      <td style="width:100px">☐ ☐</td>
+      <td style="width:100px">☐ ☐</td>
+      <td style="width:100px">☐ ☐</td>
+      <td style="width:90px"></td>
+      <td style="width:90px"></td></tr>`).join('');
+  return `<div class="p-page">
+    <div class="p-title">📋 《小故事大次序》觀察記錄表</div>
+    <div class="p-sub">學生：____________　日期：____________　情境：${esc(THEME_MAP[state.ui.printTheme].name)}　卡數：${state.ui.level} 張　導師：____________</div>
+    <div class="p-words">每個故事做完一組，記低結果。</div>
+    <div style="font-size:10pt;border:1.2pt solid #333;border-collapse:collapse;width:100%">
+      <div style="display:flex;background:#eee;font-weight:800">
+        <div style="flex:2 1 0;padding:2mm;border:1px solid #333">故事</div>
+        <div style="flex:1.2 1 0;padding:2mm;border:1px solid #333">排序全對</div>
+        <div style="flex:1.1 1 0;padding:2mm;border:1px solid #333">讀出故事</div>
+        <div style="flex:1 1 0;padding:2mm;border:1px solid #333">用咗先</div>
+        <div style="flex:1 1 0;padding:2mm;border:1px solid #333">用咗後</div>
+        <div style="flex:1 1 0;padding:2mm;border:1px solid #333">用咗然後</div>
+        <div style="flex:.9 1 0;padding:2mm;border:1px solid #333">提示次數</div>
+        <div style="flex:.9 1 0;padding:2mm;border:1px solid #333">需示範</div>
+      </div>
+      ${rows}
+    </div>
+    <div class="p-words">觀察與跟進</div>
+    <div style="font-size:11pt;line-height:2.4">
+      學生表現：______________________________________________________________<br>
+      需要多啲提示：☐ 先／後　☐ 然後　☐ 排列　☐ 其他：________________<br>
+      下一步：________________________________________________________________
+    </div>
+    <div style="font-size:11pt;margin-top:6mm">家長簽署：________________　日期：________________</div>
+  </div>`;
+}
+
+function doPrint(html) {
+  $('#print-area').innerHTML = html;
+  setTimeout(() => window.print(), 120);
+}
+
+/* ============================================================
+   14. 老師區設定
+   ============================================================ */
+function renderSettings() {
+  $('#set-tts').checked = !!state.settings.tts;
+  $('#set-sfx').checked = !!state.settings.sfx;
+  $('#set-text').checked = !!state.settings.showText;
+  $('#set-wrong-hint').checked = state.settings.wrongHint !== false;
+  $('#set-step-open').checked = !!state.settings.stepOpen;
+  $('#set-rate').value = state.settings.rate;
+  $('#set-fs').value = state.settings.fs;
+  document.documentElement.style.setProperty('--fs', state.settings.fs);
+}
+
+/* ============================================================
+   15. 啟動
+   ============================================================ */
+function boot() {
+  load();
+  TTS.init();
+
+  renderThemes();
+  renderLevels();
+  renderStoryList();
+  renderStudentSelect();
+  renderStudentList();
+  renderSettings();
+  printThemeChips();
+
+  /* 首頁 */
+  $('#btn-start').addEventListener('click', () => {
+    const list = STORIES.filter(s => s.theme === state.ui.theme);
+    if (!list.length) { toast('呢個情境未有故事'); return; }
+    startStory(list[Math.floor(Math.random() * list.length)].id);
+  });
+  $('#btn-add-student').addEventListener('click', () => {
+    showScreen('sc-teacher');
+    setTimeout(() => $('#new-student').focus(), 200);
+  });
+  $('#btn-add-student2').addEventListener('click', addStudent);
+  $('#new-student').addEventListener('keydown', e => { if (e.key === 'Enter') addStudent(); });
+  $('#student-select').addEventListener('change', e => {
+    state.currentStudent = e.target.value; save(); renderStudentList();
+  });
+
+  /* 畫面切換 */
+  $('#btn-teacher').addEventListener('click', () => { showScreen('sc-teacher'); renderStudentList(); printThemeChips(); });
+  $('#btn-teacher2').addEventListener('click', () => { showScreen('sc-teacher'); renderStudentList(); printThemeChips(); });
+  $('#btn-home').addEventListener('click', () => { TTS.stop(); renderStoryList(); showScreen('sc-home'); });
+  $('#btn-home3').addEventListener('click', () => { renderStoryList(); showScreen('sc-home'); });
+  $('#btn-home4').addEventListener('click', () => { renderStoryList(); showScreen('sc-home'); });
+  $('#btn-records').addEventListener('click', () => { renderReport(); showScreen('sc-report'); });
+  $('#btn-records2').addEventListener('click', () => { renderReport(); showScreen('sc-report'); });
+  $('#btn-print').addEventListener('click', () => { showScreen('sc-teacher'); printThemeChips(); });
+  $('#btn-print2').addEventListener('click', () => { showScreen('sc-teacher'); printThemeChips(); });
+
+  /* 排卡關 */
+  $('#btn-speak-task').addEventListener('click', () => {
+    const g = state.game;
+    if (!g) return;
+    TTS.speak(`將 ${g.n} 張圖卡由左至右排好次序。第一張係「先」，最後一張係「後」。`);
+  });
+  $('#btn-check').addEventListener('click', checkOrder);
+  $('#btn-hint').addEventListener('click', teacherHint);
+  $('#btn-to-story').addEventListener('click', () => {
+    const g = state.game;
+    if (!g || !g.orderOK) { toast('先排好次序先講故事'); return; }
+    renderStoryScreen();
+    showScreen('sc-story');
+  });
+  $('#btn-reset').addEventListener('click', () => {
+    const g = state.game;
+    if (!g) return;
+    g.slots = new Array(g.n).fill(null);
+    g.placed = new Array(g.n).fill(null);
+    g.open = state.settings.stepOpen ? 1 : g.n;
+    g.hints = 0;
+    g.orderOK = false;
+    g.demonstrated = false;
+    $('#btn-to-story').style.display = 'none';
+    renderSlots(); renderTray();
+    setFeedback('info', '全部拎返上嚟啦，再排過。');
+  });
+
+  /* 故事關 */
+  $('#btn-back-play').addEventListener('click', () => { TTS.stop(); renderPlay(); showScreen('sc-play'); });
+  $('#btn-read-one').addEventListener('click', () => {
+    const g = state.game;
+    if (!g) return;
+    TTS.speakQueue(sentencesOf(g.story, g.n, g.frame));
+  });
+  $('#btn-read-all').addEventListener('click', () => {
+    const g = state.game;
+    if (!g) return;
+    TTS.speak(fullStoryText(g.story, g.n, g.frame));
+  });
+  $('#btn-show-answer').addEventListener('click', () => revealAnswer(false));
+  $('#btn-reveal-next').addEventListener('click', () => revealAnswer(true));
+  $('#ans-level').addEventListener('change', () => {
+    const box = $('#answer-box');
+    box.className = 'answer-box';
+    box.textContent = '';
+    $('#btn-reveal-next').style.display = 'none';
+    if (state.game) state.game.revealed = 0;
+  });
+  $('#btn-save').addEventListener('click', saveRecord);
+  $('#btn-retry').addEventListener('click', () => {
+    const g = state.game;
+    if (!g) return;
+    startStory(g.story.id);
+  });
+
+  /* 報告 */
+  $('#btn-csv').addEventListener('click', exportCsv);
+  $('#btn-print-record').addEventListener('click', () => doPrint(buildPrintRecord()));
+  $('#btn-clear').addEventListener('click', () => {
+    if (!confirm('真係要清晒所有記錄？')) return;
+    state.records = [];
+    save(); renderReport(); toast('記錄已清空');
+  });
+
+  /* 老師區 */
+  $('#set-tts').addEventListener('change', e => { state.settings.tts = e.target.checked; save(); });
+  $('#set-sfx').addEventListener('change', e => { state.settings.sfx = e.target.checked; save(); });
+  $('#set-text').addEventListener('change', e => {
+    state.settings.showText = e.target.checked; save();
+    if (state.game) { renderSentences(); }
+  });
+  $('#set-wrong-hint').addEventListener('change', e => {
+    state.settings.wrongHint = e.target.checked; save();
+    toast(state.settings.wrongHint ? '放錯會有柔和提示' : '錯誤預防模式：放錯完全唔提示');
+  });
+  $('#set-step-open').addEventListener('change', e => {
+    state.settings.stepOpen = e.target.checked; save();
+    const g = state.game;
+    if (g) { g.open = state.settings.stepOpen ? 1 : g.n; renderSlots(); renderPlay(); }
+    toast(state.settings.stepOpen ? '已開啟逐格開放：排啱一格先開下一格' : '已關閉逐格開放');
+  });
+  $('#set-rate').addEventListener('input', e => { state.settings.rate = parseFloat(e.target.value); save(); });
+  $('#set-fs').addEventListener('input', e => {
+    state.settings.fs = parseFloat(e.target.value); save();
+    document.documentElement.style.setProperty('--fs', state.settings.fs);
+  });
+  $('#btn-print-cards').addEventListener('click', () => doPrint(buildPrintCards()));
+  $('#btn-print-answer').addEventListener('click', () => doPrint(buildPrintAnswer()));
+  $('#btn-print-record2').addEventListener('click', () => doPrint(buildPrintRecord()));
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
